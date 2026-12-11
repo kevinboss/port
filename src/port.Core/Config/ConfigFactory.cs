@@ -123,7 +123,6 @@ public static class ConfigFactory
                     ImageName = "docker/getting-started",
                     ImageTags = new List<string> { "latest" },
                     Ports = new List<string> { "80:80" },
-                    Environment = new List<string> { "80:80" },
                 },
             },
         };
