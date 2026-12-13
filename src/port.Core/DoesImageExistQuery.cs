@@ -29,7 +29,7 @@ public class DoesImageExistQuery : IDoesImageExistQuery
         );
         var fullName = ImageNameHelper.BuildImageName(imageName, tag);
         return imagesListResponses.Any(e =>
-            tag == null && !e.RepoTags.Any()
+            tag == null && e.RepoTags.Count == 0
             || e.RepoTags != null && e.RepoTags.Any(repoTag => repoTag == fullName)
         );
     }

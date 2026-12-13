@@ -31,7 +31,7 @@ public class GetImageQuery : IGetImageQuery
         );
         var fullName = ImageNameHelper.BuildImageName(imageName, tag);
         var imagesListResponse = imagesListResponses.SingleOrDefault(e =>
-            tag == null && !e.RepoTags.Any()
+            tag == null && e.RepoTags.Count == 0
             || e.RepoTags != null && e.RepoTags.Any(repoTag => repoTag == fullName)
         );
         if (imagesListResponse == null)

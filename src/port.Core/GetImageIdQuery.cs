@@ -46,7 +46,7 @@ public class GetImageIdQuery : IGetImageIdQuery
         var fullName = ImageNameHelper.BuildImageName(imageName, tag);
         return imagesListResponses
             .Where(e =>
-                tag == null && !e.RepoTags.Any()
+                tag == null && e.RepoTags.Count == 0
                 || e.RepoTags != null && e.RepoTags.Any(repoTag => repoTag == fullName)
             )
             .Select(e => e.ID);

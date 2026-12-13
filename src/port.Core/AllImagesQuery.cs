@@ -443,7 +443,9 @@ public class AllImagesQuery : IAllImagesQuery
 
     private static bool IsUntagged(ImagesListResponse e)
     {
-        return e.RepoTags == null || !e.RepoTags.Any() || e.RepoTags.All(t => t == "<none>:<none>");
+        return e.RepoTags == null
+            || e.RepoTags.Count == 0
+            || e.RepoTags.All(t => t == "<none>:<none>");
     }
 
     private static bool IsNotBase(
