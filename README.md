@@ -1,6 +1,8 @@
 <p align="center">
-  <img src="logo_1.png" alt="port logo" width="320">
+  <img src="docs/icon.png" width="120" alt="port logo">
 </p>
+
+<h1 align="center">port</h1>
 
 <p align="center">
   A small CLI for running and snapshotting Docker containers from a YAML config &mdash; with an MCP server so AI agents can drive the same workflows.
