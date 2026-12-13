@@ -3,7 +3,7 @@ using port.Commands.Commit;
 
 namespace port.Orchestrators;
 
-public class CommitOrchestrator : ICommitOrchestrator
+public sealed class CommitOrchestrator : ICommitOrchestrator
 {
     private readonly ICreateImageFromContainerCommand _createImageFromContainerCommand;
     private readonly IGetRunningContainersQuery _getRunningContainersQuery;
@@ -41,6 +41,11 @@ public class CommitOrchestrator : ICommitOrchestrator
 
     public IObservable<OrchestrationEvent> Events => _events;
 
+    public void Dispose()
+    {
+        _events.Dispose();
+    }
+
     public async Task<CommitResult> ExecuteAsync(
         string containerName,
         string tag,
@@ -50,7 +55,7 @@ public class CommitOrchestrator : ICommitOrchestrator
     )
     {
         _events.OnNext(new StatusEvent("Getting running containers"));
-        var containers = await _getRunningContainersQuery.QueryAsync().ToListAsync(cancellationToken);
+        var containers = await _getRunningContainersQuery.QueryAsync(cancellationToken).ToListAsync(cancellationToken);
         var container =
             containers.SingleOrDefault(c => c.ContainerName == containerName)
             ?? throw new InvalidOperationException(
@@ -81,7 +86,7 @@ public class CommitOrchestrator : ICommitOrchestrator
             new StatusEvent($"Looking for existing container named '{container.ContainerName}'")
         );
         var containerWithSameTag = await _getContainersQuery
-            .QueryByContainerIdentifierAndTagAsync(container.ContainerIdentifier, newTag)
+            .QueryByContainerIdentifierAndTagAsync(container.ContainerIdentifier, newTag, cancellationToken)
             .ToListAsync(cancellationToken);
 
         _events.OnNext(

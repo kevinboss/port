@@ -5,5 +5,7 @@
     <Nullable>enable</Nullable>
     <RootNamespace>port</RootNamespace>
     <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
   </PropertyGroup>
 </Project>

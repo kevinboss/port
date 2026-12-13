@@ -17,7 +17,7 @@ public class PullCliCommand(
     }
 
     private async Task<(string identifier, string? tag)> ResolveIdentifierAndTagAsync(
-        IImageIdentifierSettings settings
+        PullSettings settings
     )
     {
         if (settings.ImageIdentifier != null)

@@ -27,10 +27,10 @@ public class CreateContainerCommand : ICreateContainerCommand
     {
         var portBindings = ports
             .Select(e => e.Split(PortSeparator))
-            .ToDictionary(e => e[1], e => CreateHostPortList(e[0]));
+            .ToDictionary(e => e[1], e => (IList<PortBinding>)CreateHostPortList(e[0]));
         var containerName = ContainerNameHelper.BuildContainerName(
             containerIdentifier,
-            tagPrefix is not null && tag?.StartsWith(tagPrefix) == true
+            tagPrefix is not null && tag?.StartsWith(tagPrefix, StringComparison.Ordinal) == true
                 ? tag[tagPrefix.Length..]
                 : tag
         );
@@ -70,7 +70,7 @@ public class CreateContainerCommand : ICreateContainerCommand
         var environment = container.Environment;
         var containerName = ContainerNameHelper.BuildContainerName(
             container.ContainerIdentifier,
-            newTag.StartsWith(tagPrefix) ? newTag[tagPrefix.Length..] : newTag
+            newTag.StartsWith(tagPrefix, StringComparison.Ordinal) ? newTag[tagPrefix.Length..] : newTag
         );
         var labels = new Dictionary<string, string>();
         var identifier = container.GetLabel(Constants.IdentifierLabel);
@@ -123,7 +123,7 @@ public class CreateContainerCommand : ICreateContainerCommand
         return createContainerResponse.ID;
     }
 
-    private static IList<PortBinding> CreateHostPortList(string hostPort)
+    private static List<PortBinding> CreateHostPortList(string hostPort)
     {
         return new List<PortBinding> { new() { HostPort = hostPort } };
     }

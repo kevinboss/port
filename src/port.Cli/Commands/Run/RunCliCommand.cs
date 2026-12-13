@@ -25,7 +25,7 @@ public class RunCliCommand(
     }
 
     private async Task<(string identifier, string? tag)> ResolveIdentifierAndTagAsync(
-        IImageIdentifierSettings settings
+        RunSettings settings
     )
     {
         if (settings.ImageIdentifier != null)

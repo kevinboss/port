@@ -58,9 +58,9 @@ public class Container
                     .Labels.Where(l => l.Key == Constants.TagPrefix)
                     .Select(l => l.Value)
                     .SingleOrDefault();
-                if (tagPrefix is not null && tag.StartsWith(tagPrefix))
+                if (tagPrefix is not null && tag.StartsWith(tagPrefix, StringComparison.Ordinal))
                     tag = tag[tagPrefix.Length..];
-                if (containerName.EndsWith(tag))
+                if (containerName.EndsWith(tag, StringComparison.Ordinal))
                 {
                     ImageIdentifier = imageNameAndTag.imageName;
                     ImageTag = imageNameAndTag.tag;
@@ -102,7 +102,7 @@ public class Container
             )
                 return _containerName;
             var tagPrefix = TagPrefix;
-            var tag = containerNameAndTag.tag.StartsWith(tagPrefix)
+            var tag = containerNameAndTag.tag.StartsWith(tagPrefix, StringComparison.Ordinal)
                 ? containerNameAndTag.tag[tagPrefix.Length..]
                 : containerNameAndTag.tag;
             return ContainerNameHelper.BuildContainerName(containerNameAndTag.containerName, tag);

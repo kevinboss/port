@@ -78,7 +78,7 @@ public class AllImagesQuery : IAllImagesQuery
         var allImagesListResponses = imagesListResponses
             .Concat(danglingImages.Where(d => imagesListResponses.All(i => i.ID != d.ID)))
             .ToList();
-        var images = await GetAllTagsAsync(imageConfig, imageConfigs, allImagesListResponses)
+        var images = await GetAllTagsAsync(imageConfig, imageConfigs, allImagesListResponses, cancellationToken)
             .ToListAsync(cancellationToken);
         images.AddRange(
             await GetSnapshotImagesAsync(
@@ -89,7 +89,7 @@ public class AllImagesQuery : IAllImagesQuery
             )
         );
         images.AddRange(
-            await GetUntaggedImagesAsync(imageConfig, allImagesListResponses)
+            await GetUntaggedImagesAsync(imageConfig, allImagesListResponses, cancellationToken)
                 .ToListAsync(cancellationToken)
         );
         return images;
@@ -158,10 +158,10 @@ public class AllImagesQuery : IAllImagesQuery
                             .Where(l => l.Key == Constants.TagPrefix)
                             .Select(l => l.Value)
                             .SingleOrDefault();
-                        if (tagPrefix is not null && tag?.StartsWith(tagPrefix) == true)
+                        if (tagPrefix is not null && tag?.StartsWith(tagPrefix, StringComparison.Ordinal) == true)
                             tag = tag[tagPrefix.Length..];
                         var containers = await _getContainersQuery
-                            .QueryByImageIdAsync(imagesListResponse.ID)
+                            .QueryByImageIdAsync(imagesListResponse.ID, cancellationToken)
                             .ToListAsync(cancellationToken);
                         return new Image(labels)
                         {
@@ -214,7 +214,7 @@ public class AllImagesQuery : IAllImagesQuery
             if (imagesListResponse != null)
             {
                 containers = await _getContainersQuery
-                    .QueryByImageIdAsync(imagesListResponse.ID)
+                    .QueryByImageIdAsync(imagesListResponse.ID, cancellationToken)
                     .ToListAsync(cancellationToken);
                 yieldedImageIds.Add(imagesListResponse.ID);
             }
@@ -236,7 +236,7 @@ public class AllImagesQuery : IAllImagesQuery
                 .Where(l => l.Key == Constants.TagPrefix)
                 .Select(l => l.Value)
                 .SingleOrDefault();
-            if (tagPrefix is not null && cleanedTag.StartsWith(tagPrefix))
+            if (tagPrefix is not null && cleanedTag.StartsWith(tagPrefix, StringComparison.Ordinal))
                 cleanedTag = cleanedTag[tagPrefix.Length..];
 
             yield return new Image(labels)
@@ -296,7 +296,7 @@ public class AllImagesQuery : IAllImagesQuery
             yieldedImageIds.Add(imagesListResponse.ID);
 
             var containers = await _getContainersQuery
-                .QueryByImageIdAsync(imagesListResponse.ID)
+                .QueryByImageIdAsync(imagesListResponse.ID, cancellationToken)
                 .ToListAsync(cancellationToken);
             var imageInspectResponse = await _dockerClient.Images.InspectImageAsync(
                 imagesListResponse.ID,
@@ -335,7 +335,7 @@ public class AllImagesQuery : IAllImagesQuery
         {
             var digest =
                 imagesListResponse
-                    .RepoDigests?.Where(d => d.StartsWith($"{imageConfig.ImageName}@"))
+                    .RepoDigests?.Where(d => d.StartsWith($"{imageConfig.ImageName}@", StringComparison.Ordinal))
                     .Select(d =>
                     {
                         ImageNameHelper.TryGetImageNameAndTag(d, out var parsed);
@@ -345,7 +345,7 @@ public class AllImagesQuery : IAllImagesQuery
                 ?? imagesListResponse.ID;
 
             var containers = await _getContainersQuery
-                .QueryByImageIdAsync(imagesListResponse.ID)
+                .QueryByImageIdAsync(imagesListResponse.ID, cancellationToken)
                 .ToListAsync(cancellationToken);
             var imageInspectResponse = await _dockerClient.Images.InspectImageAsync(
                 imagesListResponse.ID,
@@ -402,7 +402,7 @@ public class AllImagesQuery : IAllImagesQuery
             // Match by RepoDigests
             if (
                 image.RepoDigests != null
-                && image.RepoDigests.Any(d => d.StartsWith($"{imageName}@"))
+                && image.RepoDigests.Any(d => d.StartsWith($"{imageName}@", StringComparison.Ordinal))
             )
             {
                 result.Add(image);
@@ -411,7 +411,7 @@ public class AllImagesQuery : IAllImagesQuery
 
             // Match by containers with matching identifier
             var containers = await _getContainersQuery
-                .QueryByImageIdAsync(image.ID)
+                .QueryByImageIdAsync(image.ID, cancellationToken)
                 .ToListAsync(cancellationToken);
             if (containers.Any(c => c.ContainerIdentifier == identifier))
             {
@@ -474,7 +474,7 @@ public class AllImagesQuery : IAllImagesQuery
             return imageConfig.Identifier == identifier;
         return e.RepoTags.Any(repoTag =>
             imageNameAndTags.Any(baseTag =>
-                repoTag.StartsWith(baseTag)
+                repoTag.StartsWith(baseTag, StringComparison.Ordinal)
                 && repoTag.Length > baseTag.Length
                 && repoTag[baseTag.Length] != '@'
             )

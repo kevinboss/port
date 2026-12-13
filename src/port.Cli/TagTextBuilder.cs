@@ -44,6 +44,7 @@ public static class TagTextBuilder
             AddSeparator(sb);
             sb.Append("[dim]");
             sb.Append(
+                CultureInfo.CurrentCulture,
                 $"{secondLine.PadRight(lengths.second + secondLine.Length - secondLine.RemoveMarkup().Length)}"
             );
             sb.Append("[/]");
@@ -54,7 +55,7 @@ public static class TagTextBuilder
         {
             AddSeparator(sb);
             sb.Append("[dim]");
-            sb.Append($"{thirdLine}");
+            sb.Append(CultureInfo.CurrentCulture, $"{thirdLine}");
             sb.Append("[/]");
         }
 
@@ -64,15 +65,15 @@ public static class TagTextBuilder
     private static string BuildFirstLine(string identifier, Image image)
     {
         var sb = new StringBuilder();
-        sb.Append($"[grey78]{identifier}[/]:");
+        sb.Append(CultureInfo.CurrentCulture, $"[grey78]{identifier}[/]:");
         var imageTag = image.Tag;
         var tagPrefix = image.GetLabel(Constants.TagPrefix);
-        if (tagPrefix is not null && imageTag?.StartsWith(tagPrefix) == true)
+        if (tagPrefix is not null && imageTag?.StartsWith(tagPrefix, StringComparison.Ordinal) == true)
             imageTag = imageTag[tagPrefix.Length..];
         if (image.OriginalTag != null && imageTag != null && ImageNameHelper.IsDigest(imageTag))
-            sb.Append($"[white]{image.OriginalTag}:{TruncateDigest(imageTag)}[/]");
+            sb.Append(CultureInfo.CurrentCulture, $"[white]{image.OriginalTag}:{TruncateDigest(imageTag)}[/]");
         else
-            sb.Append($"[white]{TruncateDigest(imageTag) ?? "<none>".EscapeMarkup()}[/]");
+            sb.Append(CultureInfo.CurrentCulture, $"[white]{TruncateDigest(imageTag) ?? "<none>".EscapeMarkup()}[/]");
 
         return sb.ToString();
     }
@@ -84,17 +85,17 @@ public static class TagTextBuilder
         switch (image.IsSnapshot)
         {
             case false when image.Existing:
-                sb.Append($"[white]Image: {imageCreated.ToString()}[/]");
+                sb.Append(CultureInfo.CurrentCulture, $"[white]Image: {imageCreated?.ToString(CultureInfo.CurrentCulture)}[/]");
                 break;
             case true:
-                sb.Append($"[white]Image: {imageCreated.ToString()}");
+                sb.Append(CultureInfo.CurrentCulture, $"[white]Image: {imageCreated?.ToString(CultureInfo.CurrentCulture)}");
                 if (image.Parent != null)
                 {
                     var imageTag = image.Parent.Tag;
                     var tagPrefix = image.Parent.GetLabel(Constants.TagPrefix);
-                    if (tagPrefix is not null && imageTag?.StartsWith(tagPrefix) == true)
+                    if (tagPrefix is not null && imageTag?.StartsWith(tagPrefix, StringComparison.Ordinal) == true)
                         imageTag = imageTag[tagPrefix.Length..];
-                    sb.Append($" based on {imageTag ?? "[orange3]untagged image[/]"}");
+                    sb.Append(CultureInfo.CurrentCulture, $" based on {imageTag ?? "[orange3]untagged image[/]"}");
                 }
                 else
                     sb.Append(" based on [red]unknown image[/]");
@@ -112,6 +113,7 @@ public static class TagTextBuilder
         foreach (var container in image.Containers)
         {
             sb.Append(
+                CultureInfo.CurrentCulture,
                 $"Container: {container.Created.ToLocalTime().ToString(CultureInfo.CurrentCulture)}"
             );
         }

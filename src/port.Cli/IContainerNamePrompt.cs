@@ -3,7 +3,7 @@ namespace port;
 public interface IContainerNamePrompt
 {
     string GetIdentifierOfContainerFromUser(
-        IReadOnlyCollection<Container> readOnlyCollection,
+        IReadOnlyCollection<Container> containers,
         string command
     );
 }

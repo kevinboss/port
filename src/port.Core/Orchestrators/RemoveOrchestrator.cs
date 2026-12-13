@@ -2,7 +2,7 @@ using System.Reactive.Subjects;
 
 namespace port.Orchestrators;
 
-public class RemoveOrchestrator : IRemoveOrchestrator
+public sealed class RemoveOrchestrator : IRemoveOrchestrator
 {
     private readonly port.Config.Config _config;
     private readonly IGetImageIdQuery _getImageIdQuery;
@@ -24,6 +24,11 @@ public class RemoveOrchestrator : IRemoveOrchestrator
     }
 
     public IObservable<OrchestrationEvent> Events => _events;
+
+    public void Dispose()
+    {
+        _events.Dispose();
+    }
 
     public async Task<RemoveResult> ExecuteAsync(
         string identifier,
@@ -71,7 +76,7 @@ public class RemoveOrchestrator : IRemoveOrchestrator
         CancellationToken cancellationToken
     ) =>
         await _allImagesQuery
-            .QueryAllImagesWithParentAsync()
+            .QueryAllImagesWithParentAsync(cancellationToken)
             .AnyAsync(e => imageIds.Contains(e.ParentId), cancellationToken);
 
     private async Task<List<string>> ResolveRecursiveAsync(
@@ -79,7 +84,7 @@ public class RemoveOrchestrator : IRemoveOrchestrator
         CancellationToken cancellationToken
     )
     {
-        var images = await _allImagesQuery.QueryAllImagesWithParentAsync().ToListAsync(cancellationToken);
+        var images = await _allImagesQuery.QueryAllImagesWithParentAsync(cancellationToken).ToListAsync(cancellationToken);
 
         var imageIds = new List<string>();
         var imageIdsToAnalyze = initialImageIds.ToHashSet();

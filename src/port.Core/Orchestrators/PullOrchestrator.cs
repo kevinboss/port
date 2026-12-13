@@ -3,7 +3,7 @@ using System.Reactive.Subjects;
 
 namespace port.Orchestrators;
 
-public class PullOrchestrator : IPullOrchestrator
+public sealed class PullOrchestrator : IPullOrchestrator
 {
     private readonly port.Config.Config _config;
     private readonly ICreateImageCommand _createImageCommand;
@@ -16,6 +16,11 @@ public class PullOrchestrator : IPullOrchestrator
     }
 
     public IObservable<OrchestrationEvent> Events => _events;
+
+    public void Dispose()
+    {
+        _events.Dispose();
+    }
 
     public async Task<PullResult> ExecuteAsync(
         string identifier,

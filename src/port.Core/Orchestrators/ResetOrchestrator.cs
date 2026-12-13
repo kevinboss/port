@@ -2,7 +2,7 @@ using System.Reactive.Subjects;
 
 namespace port.Orchestrators;
 
-public class ResetOrchestrator : IResetOrchestrator
+public sealed class ResetOrchestrator : IResetOrchestrator
 {
     private readonly IGetRunningContainersQuery _getRunningContainersQuery;
     private readonly IStopAndRemoveContainerCommand _stopAndRemoveContainerCommand;
@@ -25,13 +25,18 @@ public class ResetOrchestrator : IResetOrchestrator
 
     public IObservable<OrchestrationEvent> Events => _events;
 
+    public void Dispose()
+    {
+        _events.Dispose();
+    }
+
     public async Task<ResetResult> ExecuteAsync(
         string containerName,
         CancellationToken cancellationToken
     )
     {
         _events.OnNext(new StatusEvent("Getting running containers"));
-        var containers = await _getRunningContainersQuery.QueryAsync().ToListAsync(cancellationToken);
+        var containers = await _getRunningContainersQuery.QueryAsync(cancellationToken).ToListAsync(cancellationToken);
         var container =
             containers.SingleOrDefault(c => c.ContainerName == containerName)
             ?? throw new InvalidOperationException(

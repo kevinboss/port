@@ -2,7 +2,7 @@ using System.Reactive.Subjects;
 
 namespace port.Orchestrators;
 
-public class PruneOrchestrator : IPruneOrchestrator
+public sealed class PruneOrchestrator : IPruneOrchestrator
 {
     private readonly IAllImagesQuery _allImagesQuery;
     private readonly IRemoveImagesCommand _removeImagesCommand;
@@ -22,13 +22,18 @@ public class PruneOrchestrator : IPruneOrchestrator
 
     public IObservable<OrchestrationEvent> Events => _events;
 
+    public void Dispose()
+    {
+        _events.Dispose();
+    }
+
     public async Task<PruneResult> ExecuteAsync(
         string? identifier,
         CancellationToken cancellationToken
     )
     {
         var imageGroups = await _allImagesQuery
-            .QueryAsync()
+            .QueryAsync(cancellationToken)
             .Where(g => identifier == null || g.Identifier == identifier)
             .ToListAsync(cancellationToken);
 

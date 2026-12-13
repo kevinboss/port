@@ -40,7 +40,7 @@ public class GetImageQuery : IGetImageQuery
         }
 
         var containers = await _getContainersQuery
-            .QueryByImageIdAsync(imagesListResponse.ID)
+            .QueryByImageIdAsync(imagesListResponse.ID, cancellationToken)
             .ToListAsync(cancellationToken);
         var imageInspectResponse = await _dockerClient.Images.InspectImageAsync(
             imagesListResponse.ID,

@@ -29,7 +29,7 @@ public class ProgressSubscriber : IProgressSubscriber
 
     private static void HandleProgressMessage(
         JSONMessage message,
-        IDictionary<string, Progress> publishedProgress,
+        Dictionary<string, Progress> publishedProgress,
         IObserver<Progress> observer
     )
     {
@@ -61,7 +61,7 @@ public class ProgressSubscriber : IProgressSubscriber
 
     private static void PublishInitialProgress(
         JSONMessage message,
-        IDictionary<string, Progress> launchedTasks,
+        Dictionary<string, Progress> launchedTasks,
         TaskSetUpData data,
         IObserver<Progress> progressSubjekt
     )
@@ -88,7 +88,7 @@ public class ProgressSubscriber : IProgressSubscriber
         progressSubjekt.OnNext(progress);
     }
 
-    internal class TaskSetUpData
+    internal sealed class TaskSetUpData
     {
         public string? Description { get; set; }
         public string? ProgressMessage { get; set; }

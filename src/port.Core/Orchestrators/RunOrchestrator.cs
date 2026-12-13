@@ -2,7 +2,7 @@ using System.Reactive.Subjects;
 
 namespace port.Orchestrators;
 
-public class RunOrchestrator : IRunOrchestrator
+public sealed class RunOrchestrator : IRunOrchestrator
 {
     private const char PortSeparator = ':';
 
@@ -41,6 +41,11 @@ public class RunOrchestrator : IRunOrchestrator
     }
 
     public IObservable<OrchestrationEvent> Events => _events;
+
+    public void Dispose()
+    {
+        _events.Dispose();
+    }
 
     public async Task<RunResult> ExecuteAsync(
         string identifier,
@@ -123,7 +128,7 @@ public class RunOrchestrator : IRunOrchestrator
 
         _events.OnNext(new StatusEvent($"Launching {constructedImageName}"));
         var containers = await _getContainersQuery
-            .QueryByContainerNameAsync(containerName)
+            .QueryByContainerNameAsync(containerName, cancellationToken)
             .ToListAsync(cancellationToken);
         var ports = imageConfig.Ports;
         var environment = imageConfig.Environment;

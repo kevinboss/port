@@ -32,12 +32,12 @@ public class StopCliCommand : AsyncCommand<StopSettings>
         return 0;
     }
 
-    private async Task<string> ResolveContainerNameAsync(IContainerIdentifierSettings settings, CancellationToken cancellationToken)
+    private async Task<string> ResolveContainerNameAsync(StopSettings settings, CancellationToken cancellationToken)
     {
         if (settings.ContainerIdentifier != null)
             return settings.ContainerIdentifier;
 
-        var containers = await _getRunningContainersQuery.QueryAsync().ToListAsync(cancellationToken);
+        var containers = await _getRunningContainersQuery.QueryAsync(cancellationToken).ToListAsync(cancellationToken);
         return _containerNamePrompt.GetIdentifierOfContainerFromUser(containers, "stop");
     }
 }

@@ -27,13 +27,10 @@ public sealed class TypeRegistrar : ITypeRegistrar
         _builder.AddSingleton(service, implementation);
     }
 
-    public void RegisterLazy(Type service, Func<object> func)
+    public void RegisterLazy(Type service, Func<object> factory)
     {
-        if (func is null)
-        {
-            throw new ArgumentNullException(nameof(func));
-        }
+        ArgumentNullException.ThrowIfNull(factory);
 
-        _builder.AddSingleton(service, (provider) => func());
+        _builder.AddSingleton(service, (provider) => factory());
     }
 }

@@ -22,12 +22,12 @@ public class CommitCliCommand(
         return 0;
     }
 
-    private async Task<string> ResolveContainerNameAsync(IContainerIdentifierSettings settings, CancellationToken cancellationToken)
+    private async Task<string> ResolveContainerNameAsync(CommitSettings settings, CancellationToken cancellationToken)
     {
         if (settings.ContainerIdentifier != null)
             return settings.ContainerIdentifier;
 
-        var containers = await getRunningContainersQuery.QueryAsync().ToListAsync(cancellationToken);
+        var containers = await getRunningContainersQuery.QueryAsync(cancellationToken).ToListAsync(cancellationToken);
         return containerNamePrompt.GetIdentifierOfContainerFromUser(containers, "commit");
     }
 }

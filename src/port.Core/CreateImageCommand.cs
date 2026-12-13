@@ -5,7 +5,7 @@ using Docker.DotNet.Models;
 
 namespace port;
 
-public class CreateImageCommand : ICreateImageCommand
+public sealed class CreateImageCommand : ICreateImageCommand, IDisposable
 {
     private readonly IDockerClient _dockerClient;
     private readonly IProgressSubscriber _progressSubscriber;
@@ -17,6 +17,11 @@ public class CreateImageCommand : ICreateImageCommand
     {
         _dockerClient = dockerClient;
         _progressSubscriber = progressSubscriber;
+    }
+
+    public void Dispose()
+    {
+        _progressSubject.Dispose();
     }
 
     public async Task ExecuteAsync(string imageName, string? tag, CancellationToken cancellationToken)

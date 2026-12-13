@@ -44,7 +44,7 @@ public class CustomConsoleInput : IAnsiConsoleInput
                 alt,
                 control
             ),
-            _ => throw new ArgumentOutOfRangeException(),
+            _ => throw new ArgumentOutOfRangeException(nameof(keyInfo)),
         };
     }
 }
