@@ -36,9 +36,10 @@ public sealed class ResetOrchestrator : IResetOrchestrator
     )
     {
         _events.OnNext(new StatusEvent("Getting running containers"));
-        var containers = await _getRunningContainersQuery.QueryAsync(cancellationToken).ToListAsync(cancellationToken);
-        var container =
-            containers.SingleOrDefault(c => c.ContainerName == containerName)
+        var containers = await _getRunningContainersQuery
+            .QueryAsync(cancellationToken)
+            .ToListAsync(cancellationToken);
+        var container = containers.SingleOrDefault(c => c.ContainerName == containerName)
             ?? throw new InvalidOperationException(
                 $"No running container named '{containerName}' found"
             );

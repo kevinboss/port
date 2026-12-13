@@ -48,21 +48,14 @@ registrations.AddTransient<IPruneOrchestrator, PruneOrchestrator>();
 registrations.AddTransient<IListOrchestrator, ListOrchestrator>();
 registrations.AddTransient<IConfigOrchestrator, ConfigOrchestrator>();
 registrations.AddSingleton(typeof(Config), _ => ConfigFactory.GetOrCreateConfig());
-registrations.AddSingleton(
-    typeof(IDockerClient),
-    provider =>
-    {
-        var config = provider.GetService<Config>();
-        if (config?.DockerEndpoint == null)
-            throw new InvalidOperationException("Docker endpoint has not been configured");
-        var endpoint = new Uri(config.DockerEndpoint);
-        return new DockerClientConfiguration(
-            endpoint,
-            null,
-            TimeSpan.FromSeconds(300)
-        ).CreateClient();
-    }
-);
+registrations.AddSingleton(typeof(IDockerClient), provider =>
+{
+    var config = provider.GetService<Config>();
+    if (config?.DockerEndpoint == null)
+        throw new InvalidOperationException("Docker endpoint has not been configured");
+    var endpoint = new Uri(config.DockerEndpoint);
+    return new DockerClientConfiguration(endpoint, null, TimeSpan.FromSeconds(300)).CreateClient();
+});
 
 var registrar = new TypeRegistrar(registrations);
 
@@ -100,9 +93,7 @@ static int HandleException(Exception exception)
                 "[red]Timeout exception occurred[/], is the Docker daemon running?"
             );
             return -1;
-        case InvalidOperationException
-        or ArgumentException
-        or DockerApiException:
+        case InvalidOperationException or ArgumentException or DockerApiException:
             AnsiConsole.MarkupLine($"[red]{exception.Message.EscapeMarkup()}[/]");
             return -1;
         default:

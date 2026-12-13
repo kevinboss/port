@@ -48,9 +48,8 @@ public class ImageIdentifierPrompt : IImageIdentifierPrompt
         Func<Image, bool> filter
     )
     {
-        var groups = await Spinner.StartAsync(
-            $"Loading images to [green]{command}[/]",
-            async _ => await _allImagesQuery.QueryAsync().ToListAsync()
+        var groups = await Spinner.StartAsync($"Loading images to [green]{command}[/]", async _ =>
+            await _allImagesQuery.QueryAsync().ToListAsync()
         );
         var lengths = TagTextBuilder.GetLengths(
             groups.SelectMany(g => g.Images.Select(i => (g.Identifier, i)))

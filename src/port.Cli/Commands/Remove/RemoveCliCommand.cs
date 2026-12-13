@@ -25,7 +25,11 @@ public class RemoveCliCommand : AsyncCommand<RemoveSettings>
         _listCliCommand = listCliCommand;
     }
 
-    public override async Task<int> ExecuteAsync(CommandContext context, RemoveSettings settings, CancellationToken cancellationToken)
+    public override async Task<int> ExecuteAsync(
+        CommandContext context,
+        RemoveSettings settings,
+        CancellationToken cancellationToken
+    )
     {
         var (identifier, tag) = await ResolveIdentifierAndTagAsync(settings);
         var result = await _removeOrchestrator.WithRenderingAsync(o =>
@@ -54,9 +58,8 @@ public class RemoveCliCommand : AsyncCommand<RemoveSettings>
         if (settings.ImageIdentifier != null)
             return _imageIdentifierAndTagEvaluator.Evaluate(settings.ImageIdentifier);
 
-        var identifierAndTag = await _imageIdentifierPrompt.GetDownloadedIdentifierAndTagFromUserAsync(
-            "remove"
-        );
+        var identifierAndTag =
+            await _imageIdentifierPrompt.GetDownloadedIdentifierAndTagFromUserAsync("remove");
         return (identifierAndTag.identifier, identifierAndTag.tag);
     }
 }

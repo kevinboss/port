@@ -15,9 +15,7 @@ public static class McpHost
         var builder = Host.CreateApplicationBuilder();
 
         builder.Logging.ClearProviders();
-        builder.Logging.AddConsole(options =>
-            options.LogToStandardErrorThreshold = LogLevel.Trace
-        );
+        builder.Logging.AddConsole(options => options.LogToStandardErrorThreshold = LogLevel.Trace);
 
         RegisterPortServices(builder.Services);
 

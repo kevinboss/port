@@ -10,16 +10,17 @@ public class PruneCliCommand : AsyncCommand<PruneSettings>
     private readonly IPruneOrchestrator _pruneOrchestrator;
     private readonly ListCliCommand _listCliCommand;
 
-    public PruneCliCommand(
-        IPruneOrchestrator pruneOrchestrator,
-        ListCliCommand listCliCommand
-    )
+    public PruneCliCommand(IPruneOrchestrator pruneOrchestrator, ListCliCommand listCliCommand)
     {
         _pruneOrchestrator = pruneOrchestrator;
         _listCliCommand = listCliCommand;
     }
 
-    public override async Task<int> ExecuteAsync(CommandContext context, PruneSettings settings, CancellationToken cancellationToken)
+    public override async Task<int> ExecuteAsync(
+        CommandContext context,
+        PruneSettings settings,
+        CancellationToken cancellationToken
+    )
     {
         var result = await _pruneOrchestrator.WithRenderingAsync(o =>
             o.ExecuteAsync(settings.ImageIdentifier, cancellationToken)

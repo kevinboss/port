@@ -54,8 +54,7 @@ public sealed class RunOrchestrator : IRunOrchestrator
         CancellationToken cancellationToken
     )
     {
-        var imageConfig =
-            _config.GetImageConfigByIdentifier(identifier)
+        var imageConfig = _config.GetImageConfigByIdentifier(identifier)
             ?? throw new ArgumentException(
                 $"There is no config defined for identifier '{identifier}'",
                 nameof(identifier)
@@ -113,7 +112,13 @@ public sealed class RunOrchestrator : IRunOrchestrator
         var containerName = ContainerNameHelper.BuildContainerName(identifier, tag);
 
         _events.OnNext(new StatusEvent($"Query existing image: {constructedImageName}"));
-        var existingImage = await QueryExistingAsync(imageConfig, imageName, identifier, tag, cancellationToken);
+        var existingImage = await QueryExistingAsync(
+            imageConfig,
+            imageName,
+            identifier,
+            tag,
+            cancellationToken
+        );
         var resolvedTag = existingImage?.Tag ?? tag;
 
         if (existingImage is null)
@@ -159,7 +164,11 @@ public sealed class RunOrchestrator : IRunOrchestrator
                     identifier,
                     container.ImageId
                 );
-                await _renameContainerCommand.ExecuteAsync(container.Id, renamedContainerName, cancellationToken);
+                await _renameContainerCommand.ExecuteAsync(
+                    container.Id,
+                    renamedContainerName,
+                    cancellationToken
+                );
                 runningId = await _createContainerCommand.ExecuteAsync(
                     identifier,
                     imageName,
@@ -211,7 +220,11 @@ public sealed class RunOrchestrator : IRunOrchestrator
         return await _getImageQuery.QueryAsync(imageName, prefixed, cancellationToken);
     }
 
-    private async Task PullImageAsync(string imageName, string? tag, CancellationToken cancellationToken)
+    private async Task PullImageAsync(
+        string imageName,
+        string? tag,
+        CancellationToken cancellationToken
+    )
     {
         using var subscription = _createImageCommand.ProgressObservable.Subscribe(
             progress => _events.OnNext(ToLayerEvent(progress, tag)),

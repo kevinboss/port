@@ -29,7 +29,11 @@ public class AllImagesQuery : IAllImagesQuery
 
         foreach (var imageConfig in imageConfigs)
         {
-            var images = await QueryByImageConfigAsync(imageConfig, imageConfigs, cancellationToken);
+            var images = await QueryByImageConfigAsync(
+                imageConfig,
+                imageConfigs,
+                cancellationToken
+            );
             yield return CreateImageGroup(images, imageConfig);
         }
     }
@@ -78,7 +82,12 @@ public class AllImagesQuery : IAllImagesQuery
         var allImagesListResponses = imagesListResponses
             .Concat(danglingImages.Where(d => imagesListResponses.All(i => i.ID != d.ID)))
             .ToList();
-        var images = await GetAllTagsAsync(imageConfig, imageConfigs, allImagesListResponses, cancellationToken)
+        var images = await GetAllTagsAsync(
+                imageConfig,
+                imageConfigs,
+                allImagesListResponses,
+                cancellationToken
+            )
             .ToListAsync(cancellationToken);
         images.AddRange(
             await GetSnapshotImagesAsync(
@@ -148,8 +157,7 @@ public class AllImagesQuery : IAllImagesQuery
                             imagesListResponse.ID,
                             cancellationToken
                         );
-                        var labels =
-                            imageInspectResponse.Config?.Labels
+                        var labels = imageInspectResponse.Config?.Labels
                             ?? new Dictionary<string, string>();
                         var (imageName, tag) = ImageNameHelper.GetImageNameAndTag(
                             imagesListResponse.RepoTags.Single()
@@ -158,7 +166,10 @@ public class AllImagesQuery : IAllImagesQuery
                             .Where(l => l.Key == Constants.TagPrefix)
                             .Select(l => l.Value)
                             .SingleOrDefault();
-                        if (tagPrefix is not null && tag?.StartsWith(tagPrefix, StringComparison.Ordinal) == true)
+                        if (
+                            tagPrefix is not null
+                            && tag?.StartsWith(tagPrefix, StringComparison.Ordinal) == true
+                        )
                             tag = tag[tagPrefix.Length..];
                         var containers = await _getContainersQuery
                             .QueryByImageIdAsync(imagesListResponse.ID, cancellationToken)
@@ -333,15 +344,16 @@ public class AllImagesQuery : IAllImagesQuery
     {
         foreach (var imagesListResponse in imagesListResponses.Where(IsUntagged))
         {
-            var digest =
-                imagesListResponse
-                    .RepoDigests?.Where(d => d.StartsWith($"{imageConfig.ImageName}@", StringComparison.Ordinal))
-                    .Select(d =>
-                    {
-                        ImageNameHelper.TryGetImageNameAndTag(d, out var parsed);
-                        return parsed.tag;
-                    })
-                    .FirstOrDefault()
+            var digest = imagesListResponse
+                .RepoDigests?.Where(d =>
+                    d.StartsWith($"{imageConfig.ImageName}@", StringComparison.Ordinal)
+                )
+                .Select(d =>
+                {
+                    ImageNameHelper.TryGetImageNameAndTag(d, out var parsed);
+                    return parsed.tag;
+                })
+                .FirstOrDefault()
                 ?? imagesListResponse.ID;
 
             var containers = await _getContainersQuery
@@ -402,7 +414,9 @@ public class AllImagesQuery : IAllImagesQuery
             // Match by RepoDigests
             if (
                 image.RepoDigests != null
-                && image.RepoDigests.Any(d => d.StartsWith($"{imageName}@", StringComparison.Ordinal))
+                && image.RepoDigests.Any(d =>
+                    d.StartsWith($"{imageName}@", StringComparison.Ordinal)
+                )
             )
             {
                 result.Add(image);

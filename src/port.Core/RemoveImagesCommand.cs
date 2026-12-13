@@ -29,7 +29,9 @@ public class RemoveImagesCommand : IRemoveImagesCommand
         foreach (var imageId in imageIds)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var containers = await _getContainersQuery.QueryByImageIdAsync(imageId, cancellationToken).ToListAsync(cancellationToken);
+            var containers = await _getContainersQuery
+                .QueryByImageIdAsync(imageId, cancellationToken)
+                .ToListAsync(cancellationToken);
             events?.OnNext(new StatusEvent($"Removing containers using '{imageId}'"));
             foreach (var container in containers)
             {

@@ -28,15 +28,16 @@ public sealed class PullOrchestrator : IPullOrchestrator
         CancellationToken cancellationToken
     )
     {
-        var imageConfig =
-            _config.GetImageConfigByIdentifier(identifier)
+        var imageConfig = _config.GetImageConfigByIdentifier(identifier)
             ?? throw new ArgumentException(
                 $"There is no config defined for identifier '{identifier}'",
                 nameof(identifier)
             );
 
         var imageName = imageConfig.ImageName;
-        _events.OnNext(new StatusEvent($"Pulling {ImageNameHelper.BuildImageName(identifier, tag)}"));
+        _events.OnNext(
+            new StatusEvent($"Pulling {ImageNameHelper.BuildImageName(identifier, tag)}")
+        );
 
         using var subscription = _createImageCommand.ProgressObservable.Subscribe(
             progress => _events.OnNext(ToLayerEvent(progress, tag)),

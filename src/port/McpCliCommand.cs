@@ -7,7 +7,11 @@ namespace port;
 
 public class McpCliCommand : AsyncCommand<McpSettings>
 {
-    public override async Task<int> ExecuteAsync(CommandContext context, McpSettings settings, CancellationToken cancellationToken)
+    public override async Task<int> ExecuteAsync(
+        CommandContext context,
+        McpSettings settings,
+        CancellationToken cancellationToken
+    )
     {
         AnsiConsole.Console = SilentConsole.Create();
         await McpHost.RunAsync(cancellationToken);

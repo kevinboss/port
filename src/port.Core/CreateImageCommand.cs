@@ -24,7 +24,11 @@ public sealed class CreateImageCommand : ICreateImageCommand, IDisposable
         _progressSubject.Dispose();
     }
 
-    public async Task ExecuteAsync(string imageName, string? tag, CancellationToken cancellationToken)
+    public async Task ExecuteAsync(
+        string imageName,
+        string? tag,
+        CancellationToken cancellationToken
+    )
     {
         var progress = new Progress<JSONMessage>();
 

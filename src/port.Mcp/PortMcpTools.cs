@@ -19,9 +19,8 @@ public static class PortMcpTools
         [Description("Recreate the container instead of restarting it")] bool reset = false,
         CancellationToken cancellationToken = default
     ) =>
-        EventCollector.InvokeAsync(
-            orchestrator.Events,
-            () => orchestrator.ExecuteAsync(identifier, tag, reset, cancellationToken)
+        EventCollector.InvokeAsync(orchestrator.Events, () =>
+            orchestrator.ExecuteAsync(identifier, tag, reset, cancellationToken)
         );
 
     [McpServerTool(Name = "stop")]
@@ -31,9 +30,8 @@ public static class PortMcpTools
         [Description("Exact container name as shown by the list tool")] string containerName,
         CancellationToken cancellationToken = default
     ) =>
-        EventCollector.InvokeAsync(
-            orchestrator.Events,
-            () => orchestrator.ExecuteAsync(containerName, cancellationToken)
+        EventCollector.InvokeAsync(orchestrator.Events, () =>
+            orchestrator.ExecuteAsync(containerName, cancellationToken)
         );
 
     [McpServerTool(Name = "reset")]
@@ -45,9 +43,8 @@ public static class PortMcpTools
         [Description("Exact container name to reset")] string containerName,
         CancellationToken cancellationToken = default
     ) =>
-        EventCollector.InvokeAsync(
-            orchestrator.Events,
-            () => orchestrator.ExecuteAsync(containerName, cancellationToken)
+        EventCollector.InvokeAsync(orchestrator.Events, () =>
+            orchestrator.ExecuteAsync(containerName, cancellationToken)
         );
 
     [McpServerTool(Name = "commit")]
@@ -62,19 +59,24 @@ public static class PortMcpTools
         [Description("Stop the source container and switch to the new image")] bool @switch = false,
         CancellationToken cancellationToken = default
     ) =>
-        EventCollector.InvokeAsync(
-            orchestrator.Events,
-            () => orchestrator.ExecuteAsync(containerName, tag, overwrite, @switch, cancellationToken)
+        EventCollector.InvokeAsync(orchestrator.Events, () =>
+            orchestrator.ExecuteAsync(containerName, tag, overwrite, @switch, cancellationToken)
         );
 
     [McpServerTool(Name = "pull")]
-    [Description("Pull a configured image from its registry. Returns a summary, not per-layer events.")]
+    [Description(
+        "Pull a configured image from its registry. Returns a summary, not per-layer events."
+    )]
     public static Task<PullResult> PullAsync(
         IPullOrchestrator orchestrator,
         [Description("Image identifier as defined in port config")] string identifier,
-        [Description("Optional image tag; pulls the configured tags if omitted")] string? tag = null,
+        [Description("Optional image tag; pulls the configured tags if omitted")]
+            string? tag = null,
         CancellationToken cancellationToken = default
-    ) => EventCollector.InvokeAsync(() => orchestrator.ExecuteAsync(identifier, tag, cancellationToken));
+    ) =>
+        EventCollector.InvokeAsync(() =>
+            orchestrator.ExecuteAsync(identifier, tag, cancellationToken)
+        );
 
     [McpServerTool(Name = "remove")]
     [Description(
@@ -83,25 +85,26 @@ public static class PortMcpTools
     public static Task<McpToolResponse<RemoveResult>> RemoveAsync(
         IRemoveOrchestrator orchestrator,
         [Description("Image identifier as defined in port config")] string identifier,
-        [Description("Optional tag; if omitted, removes images for the configured tag")] string? tag = null,
+        [Description("Optional tag; if omitted, removes images for the configured tag")]
+            string? tag = null,
         [Description("Also remove descendant snapshot images")] bool recursive = false,
         CancellationToken cancellationToken = default
     ) =>
-        EventCollector.InvokeAsync(
-            orchestrator.Events,
-            () => orchestrator.ExecuteAsync(identifier, tag, recursive, cancellationToken)
+        EventCollector.InvokeAsync(orchestrator.Events, () =>
+            orchestrator.ExecuteAsync(identifier, tag, recursive, cancellationToken)
         );
 
     [McpServerTool(Name = "prune")]
-    [Description("Remove all dangling (digest-only) images. Optionally restrict to a single identifier.")]
+    [Description(
+        "Remove all dangling (digest-only) images. Optionally restrict to a single identifier."
+    )]
     public static Task<McpToolResponse<PruneResult>> PruneAsync(
         IPruneOrchestrator orchestrator,
         [Description("Optional image identifier to restrict pruning")] string? identifier = null,
         CancellationToken cancellationToken = default
     ) =>
-        EventCollector.InvokeAsync(
-            orchestrator.Events,
-            () => orchestrator.ExecuteAsync(identifier, cancellationToken)
+        EventCollector.InvokeAsync(orchestrator.Events, () =>
+            orchestrator.ExecuteAsync(identifier, cancellationToken)
         );
 
     [McpServerTool(Name = "list")]
@@ -110,7 +113,8 @@ public static class PortMcpTools
     )]
     public static Task<ListResult> ListAsync(
         IListOrchestrator orchestrator,
-        [Description("Optional image identifier to restrict the listing")] string? identifier = null,
+        [Description("Optional image identifier to restrict the listing")]
+            string? identifier = null,
         CancellationToken cancellationToken = default
     ) => EventCollector.InvokeAsync(() => orchestrator.ExecuteAsync(identifier, cancellationToken));
 

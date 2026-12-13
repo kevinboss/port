@@ -68,12 +68,21 @@ public static class TagTextBuilder
         sb.Append(CultureInfo.CurrentCulture, $"[grey78]{identifier}[/]:");
         var imageTag = image.Tag;
         var tagPrefix = image.GetLabel(Constants.TagPrefix);
-        if (tagPrefix is not null && imageTag?.StartsWith(tagPrefix, StringComparison.Ordinal) == true)
+        if (
+            tagPrefix is not null
+            && imageTag?.StartsWith(tagPrefix, StringComparison.Ordinal) == true
+        )
             imageTag = imageTag[tagPrefix.Length..];
         if (image.OriginalTag != null && imageTag != null && ImageNameHelper.IsDigest(imageTag))
-            sb.Append(CultureInfo.CurrentCulture, $"[white]{image.OriginalTag}:{TruncateDigest(imageTag)}[/]");
+            sb.Append(
+                CultureInfo.CurrentCulture,
+                $"[white]{image.OriginalTag}:{TruncateDigest(imageTag)}[/]"
+            );
         else
-            sb.Append(CultureInfo.CurrentCulture, $"[white]{TruncateDigest(imageTag) ?? "<none>".EscapeMarkup()}[/]");
+            sb.Append(
+                CultureInfo.CurrentCulture,
+                $"[white]{TruncateDigest(imageTag) ?? "<none>".EscapeMarkup()}[/]"
+            );
 
         return sb.ToString();
     }
@@ -85,17 +94,29 @@ public static class TagTextBuilder
         switch (image.IsSnapshot)
         {
             case false when image.Existing:
-                sb.Append(CultureInfo.CurrentCulture, $"[white]Image: {imageCreated?.ToString(CultureInfo.CurrentCulture)}[/]");
+                sb.Append(
+                    CultureInfo.CurrentCulture,
+                    $"[white]Image: {imageCreated?.ToString(CultureInfo.CurrentCulture)}[/]"
+                );
                 break;
             case true:
-                sb.Append(CultureInfo.CurrentCulture, $"[white]Image: {imageCreated?.ToString(CultureInfo.CurrentCulture)}");
+                sb.Append(
+                    CultureInfo.CurrentCulture,
+                    $"[white]Image: {imageCreated?.ToString(CultureInfo.CurrentCulture)}"
+                );
                 if (image.Parent != null)
                 {
                     var imageTag = image.Parent.Tag;
                     var tagPrefix = image.Parent.GetLabel(Constants.TagPrefix);
-                    if (tagPrefix is not null && imageTag?.StartsWith(tagPrefix, StringComparison.Ordinal) == true)
+                    if (
+                        tagPrefix is not null
+                        && imageTag?.StartsWith(tagPrefix, StringComparison.Ordinal) == true
+                    )
                         imageTag = imageTag[tagPrefix.Length..];
-                    sb.Append(CultureInfo.CurrentCulture, $" based on {imageTag ?? "[orange3]untagged image[/]"}");
+                    sb.Append(
+                        CultureInfo.CurrentCulture,
+                        $" based on {imageTag ?? "[orange3]untagged image[/]"}"
+                    );
                 }
                 else
                     sb.Append(" based on [red]unknown image[/]");

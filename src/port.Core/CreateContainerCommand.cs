@@ -70,7 +70,9 @@ public class CreateContainerCommand : ICreateContainerCommand
         var environment = container.Environment;
         var containerName = ContainerNameHelper.BuildContainerName(
             container.ContainerIdentifier,
-            newTag.StartsWith(tagPrefix, StringComparison.Ordinal) ? newTag[tagPrefix.Length..] : newTag
+            newTag.StartsWith(tagPrefix, StringComparison.Ordinal)
+                ? newTag[tagPrefix.Length..]
+                : newTag
         );
         var labels = new Dictionary<string, string>();
         var identifier = container.GetLabel(Constants.IdentifierLabel);

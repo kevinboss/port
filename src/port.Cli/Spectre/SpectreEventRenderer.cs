@@ -16,15 +16,11 @@ public static class SpectreEventRenderer
         this TOrchestrator orchestrator,
         Func<TOrchestrator, Task> work
     )
-        where TOrchestrator : IOrchestrator =>
-        RunWithStatusAsync(
-            orchestrator.Events,
-            async () =>
-            {
-                await work(orchestrator);
-                return 0;
-            }
-        );
+        where TOrchestrator : IOrchestrator => RunWithStatusAsync(orchestrator.Events, async () =>
+        {
+            await work(orchestrator);
+            return 0;
+        });
 
     public static Task<T> WithProgressAsync<TOrchestrator, T>(
         this TOrchestrator orchestrator,
@@ -37,15 +33,11 @@ public static class SpectreEventRenderer
         this TOrchestrator orchestrator,
         Func<TOrchestrator, Task> work
     )
-        where TOrchestrator : IOrchestrator =>
-        RunWithProgressAsync(
-            orchestrator.Events,
-            async () =>
-            {
-                await work(orchestrator);
-                return 0;
-            }
-        );
+        where TOrchestrator : IOrchestrator => RunWithProgressAsync(orchestrator.Events, async () =>
+        {
+            await work(orchestrator);
+            return 0;
+        });
 
     private static async Task<T> RunWithStatusAsync<T>(
         IObservable<OrchestrationEvent> events,
@@ -55,27 +47,22 @@ public static class SpectreEventRenderer
         return await AnsiConsole
             .Status()
             .Spinner(global::Spectre.Console.Spinner.Known.Dots)
-            .StartAsync(
-                "...",
-                async ctx =>
+            .StartAsync("...", async ctx =>
+            {
+                using var subscription = events.Subscribe(evt =>
                 {
-                    using var subscription = events.Subscribe(evt =>
+                    switch (evt)
                     {
-                        switch (evt)
-                        {
-                            case StatusEvent status:
-                                ctx.Status(status.Message.EscapeMarkup());
-                                break;
-                            case WarningEvent warning:
-                                AnsiConsole.MarkupLine(
-                                    $"[orange3]{warning.Message.EscapeMarkup()}[/]"
-                                );
-                                break;
-                        }
-                    });
-                    return await work();
-                }
-            );
+                        case StatusEvent status:
+                            ctx.Status(status.Message.EscapeMarkup());
+                            break;
+                        case WarningEvent warning:
+                            AnsiConsole.MarkupLine($"[orange3]{warning.Message.EscapeMarkup()}[/]");
+                            break;
+                    }
+                });
+                return await work();
+            });
     }
 
     private static async Task<T> RunWithProgressAsync<T>(

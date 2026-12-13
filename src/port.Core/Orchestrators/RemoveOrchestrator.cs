@@ -37,7 +37,9 @@ public sealed class RemoveOrchestrator : IRemoveOrchestrator
         CancellationToken cancellationToken
     )
     {
-        _events.OnNext(new StatusEvent($"Removing {ImageNameHelper.BuildImageName(identifier, tag)}"));
+        _events.OnNext(
+            new StatusEvent($"Removing {ImageNameHelper.BuildImageName(identifier, tag)}")
+        );
         var imageConfig = _config.GetImageConfigByIdentifier(identifier);
         var imageName = imageConfig.ImageName;
 
@@ -53,7 +55,9 @@ public sealed class RemoveOrchestrator : IRemoveOrchestrator
             );
         }
 
-        initialImageIds.AddRange(await _getImageIdQuery.QueryAsync(imageName, tag, cancellationToken));
+        initialImageIds.AddRange(
+            await _getImageIdQuery.QueryAsync(imageName, tag, cancellationToken)
+        );
 
         if (!recursive && await HasChildrenAsync(initialImageIds, cancellationToken))
             throw new InvalidOperationException(
@@ -67,7 +71,11 @@ public sealed class RemoveOrchestrator : IRemoveOrchestrator
         if (imageIds.Count == 0)
             throw new InvalidOperationException("No images to remove found");
 
-        var removals = await _removeImagesCommand.ExecuteAsync(imageIds, _events, cancellationToken);
+        var removals = await _removeImagesCommand.ExecuteAsync(
+            imageIds,
+            _events,
+            cancellationToken
+        );
         return new RemoveResult(removals);
     }
 
@@ -84,7 +92,9 @@ public sealed class RemoveOrchestrator : IRemoveOrchestrator
         CancellationToken cancellationToken
     )
     {
-        var images = await _allImagesQuery.QueryAllImagesWithParentAsync(cancellationToken).ToListAsync(cancellationToken);
+        var images = await _allImagesQuery
+            .QueryAllImagesWithParentAsync(cancellationToken)
+            .ToListAsync(cancellationToken);
 
         var imageIds = new List<string>();
         var imageIdsToAnalyze = initialImageIds.ToHashSet();

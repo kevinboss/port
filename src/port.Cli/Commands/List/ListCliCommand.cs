@@ -13,7 +13,11 @@ public class ListCliCommand : AsyncCommand<ListSettings>
         _listOrchestrator = listOrchestrator;
     }
 
-    public override async Task<int> ExecuteAsync(CommandContext context, ListSettings settings, CancellationToken cancellationToken)
+    public override async Task<int> ExecuteAsync(
+        CommandContext context,
+        ListSettings settings,
+        CancellationToken cancellationToken
+    )
     {
         var result = await _listOrchestrator.WithRenderingAsync(o =>
             o.ExecuteAsync(settings.ImageIdentifier, cancellationToken)
@@ -24,7 +28,9 @@ public class ListCliCommand : AsyncCommand<ListSettings>
 
     public async Task ExecuteAsync(CancellationToken cancellationToken)
     {
-        var result = await _listOrchestrator.WithRenderingAsync(o => o.ExecuteAsync(null, cancellationToken));
+        var result = await _listOrchestrator.WithRenderingAsync(o =>
+            o.ExecuteAsync(null, cancellationToken)
+        );
         Render(result);
     }
 

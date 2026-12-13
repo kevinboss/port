@@ -19,10 +19,15 @@ public sealed class ListOrchestrator : IListOrchestrator
         _events.Dispose();
     }
 
-    public async Task<ListResult> ExecuteAsync(string? identifier, CancellationToken cancellationToken)
+    public async Task<ListResult> ExecuteAsync(
+        string? identifier,
+        CancellationToken cancellationToken
+    )
     {
         _events.OnNext(new StatusEvent("Loading images"));
-        var groups = (await _allImagesQuery.QueryAsync(cancellationToken).ToListAsync(cancellationToken))
+        var groups = (
+            await _allImagesQuery.QueryAsync(cancellationToken).ToListAsync(cancellationToken)
+        )
             .Where(g => identifier == null || g.Identifier == identifier)
             .OrderBy(g => g.Identifier)
             .ToList();

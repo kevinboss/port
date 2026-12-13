@@ -27,7 +27,10 @@ public class RemoveImageCommand : IRemoveImageCommand
         );
     }
 
-    public async Task<ImageRemovalResult> ExecuteAsync(string id, CancellationToken cancellationToken)
+    public async Task<ImageRemovalResult> ExecuteAsync(
+        string id,
+        CancellationToken cancellationToken
+    )
     {
         try
         {

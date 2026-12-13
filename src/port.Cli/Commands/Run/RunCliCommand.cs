@@ -11,7 +11,11 @@ public class RunCliCommand(
     ListCliCommand listCliCommand
 ) : AsyncCommand<RunSettings>
 {
-    public override async Task<int> ExecuteAsync(CommandContext context, RunSettings settings, CancellationToken cancellationToken)
+    public override async Task<int> ExecuteAsync(
+        CommandContext context,
+        RunSettings settings,
+        CancellationToken cancellationToken
+    )
     {
         var (identifier, tag) = await ResolveIdentifierAndTagAsync(settings);
         if (tag == null)

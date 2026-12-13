@@ -55,9 +55,10 @@ public sealed class CommitOrchestrator : ICommitOrchestrator
     )
     {
         _events.OnNext(new StatusEvent("Getting running containers"));
-        var containers = await _getRunningContainersQuery.QueryAsync(cancellationToken).ToListAsync(cancellationToken);
-        var container =
-            containers.SingleOrDefault(c => c.ContainerName == containerName)
+        var containers = await _getRunningContainersQuery
+            .QueryAsync(cancellationToken)
+            .ToListAsync(cancellationToken);
+        var container = containers.SingleOrDefault(c => c.ContainerName == containerName)
             ?? throw new InvalidOperationException(
                 $"No running container named '{containerName}' found"
             );
@@ -69,8 +70,7 @@ public sealed class CommitOrchestrator : ICommitOrchestrator
         string tagPrefix;
         if (overwrite)
         {
-            newTag =
-                container.ImageTag
+            newTag = container.ImageTag
                 ?? throw new InvalidOperationException(
                     "When using overwrite, container must have an image tag"
                 );
@@ -79,14 +79,22 @@ public sealed class CommitOrchestrator : ICommitOrchestrator
         }
         else
         {
-            (imageName, tagPrefix, newTag) = await GetNewTagAsync(container, tag, cancellationToken);
+            (imageName, tagPrefix, newTag) = await GetNewTagAsync(
+                container,
+                tag,
+                cancellationToken
+            );
         }
 
         _events.OnNext(
             new StatusEvent($"Looking for existing container named '{container.ContainerName}'")
         );
         var containerWithSameTag = await _getContainersQuery
-            .QueryByContainerIdentifierAndTagAsync(container.ContainerIdentifier, newTag, cancellationToken)
+            .QueryByContainerIdentifierAndTagAsync(
+                container.ContainerIdentifier,
+                newTag,
+                cancellationToken
+            )
             .ToListAsync(cancellationToken);
 
         _events.OnNext(
@@ -102,7 +110,9 @@ public sealed class CommitOrchestrator : ICommitOrchestrator
 
         _events.OnNext(new StatusEvent($"Removing containers named '{container.ContainerName}'"));
         await Task.WhenAll(
-            containerWithSameTag.Select(c => _stopAndRemoveContainerCommand.ExecuteAsync(c.Id, cancellationToken))
+            containerWithSameTag.Select(c =>
+                _stopAndRemoveContainerCommand.ExecuteAsync(c.Id, cancellationToken)
+            )
         );
 
         if (overwrite)
@@ -112,7 +122,12 @@ public sealed class CommitOrchestrator : ICommitOrchestrator
                     "Overwrite not supported when committing untagged container"
                 );
             _events.OnNext(new StatusEvent("Launching new image"));
-            var id = await _createContainerCommand.ExecuteAsync(container, tagPrefix, newTag, cancellationToken);
+            var id = await _createContainerCommand.ExecuteAsync(
+                container,
+                tagPrefix,
+                newTag,
+                cancellationToken
+            );
             await _runContainerCommand.ExecuteAsync(id, cancellationToken);
         }
         else if (switchToImage)
@@ -127,7 +142,12 @@ public sealed class CommitOrchestrator : ICommitOrchestrator
             await _stopContainerCommand.ExecuteAsync(container.Id, cancellationToken);
 
             _events.OnNext(new StatusEvent("Launching new image"));
-            var id = await _createContainerCommand.ExecuteAsync(container, tagPrefix, newTag, cancellationToken);
+            var id = await _createContainerCommand.ExecuteAsync(
+                container,
+                tagPrefix,
+                newTag,
+                cancellationToken
+            );
             await _runContainerCommand.ExecuteAsync(id, cancellationToken);
         }
 
@@ -149,7 +169,10 @@ public sealed class CommitOrchestrator : ICommitOrchestrator
         string? baseTag = null;
         if (image == null)
         {
-            var digests = await _getDigestsByIdQuery.QueryAsync(container.ImageIdentifier, cancellationToken);
+            var digests = await _getDigestsByIdQuery.QueryAsync(
+                container.ImageIdentifier,
+                cancellationToken
+            );
             var digest = digests?.SingleOrDefault();
             if (digest == null || !DigestHelper.TryGetImageNameAndId(digest, out var nameAndId))
                 throw new InvalidOperationException(

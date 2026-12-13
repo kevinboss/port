@@ -33,20 +33,31 @@ public class StopCliCommand : AsyncCommand<StopSettings>
         _listCliCommand = listCliCommand;
     }
 
-    public override async Task<int> ExecuteAsync(CommandContext context, StopSettings settings, CancellationToken cancellationToken)
+    public override async Task<int> ExecuteAsync(
+        CommandContext context,
+        StopSettings settings,
+        CancellationToken cancellationToken
+    )
     {
         var containerName = await ResolveContainerNameAsync(settings, cancellationToken);
-        await _stopOrchestrator.WithRenderingAsync(o => o.ExecuteAsync(containerName, cancellationToken));
+        await _stopOrchestrator.WithRenderingAsync(o =>
+            o.ExecuteAsync(containerName, cancellationToken)
+        );
         await _listCliCommand.ExecuteAsync(cancellationToken);
         return 0;
     }
 
-    private async Task<string> ResolveContainerNameAsync(StopSettings settings, CancellationToken cancellationToken)
+    private async Task<string> ResolveContainerNameAsync(
+        StopSettings settings,
+        CancellationToken cancellationToken
+    )
     {
         if (settings.ContainerIdentifier != null)
             return settings.ContainerIdentifier;
 
-        var containers = await _getRunningContainersQuery.QueryAsync(cancellationToken).ToListAsync(cancellationToken);
+        var containers = await _getRunningContainersQuery
+            .QueryAsync(cancellationToken)
+            .ToListAsync(cancellationToken);
         return _containerNamePrompt.GetIdentifierOfContainerFromUser(containers, "stop");
     }
 }
