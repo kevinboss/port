@@ -6,7 +6,7 @@ public interface ICommitOrchestrator : IOrchestrator
         string containerName,
         string tag,
         bool overwrite,
-        bool @switch,
+        bool switchToImage,
         CancellationToken cancellationToken
     );
 }

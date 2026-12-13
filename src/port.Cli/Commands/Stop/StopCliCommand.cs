@@ -1,6 +1,15 @@
+using System.Diagnostics.CodeAnalysis;
 using port.Commands.List;
 using port.Orchestrators;
 using Spectre.Console.Cli;
+
+[assembly: SuppressMessage(
+    "Naming",
+    "CA1716:Identifiers should not match keywords",
+    Justification = "Mirrors the port stop command, like the other command namespaces. Nothing outside this repository references it.",
+    Scope = "namespace",
+    Target = "~N:port.Commands.Stop"
+)]
 
 namespace port.Commands.Stop;
 

@@ -1,3 +1,0 @@
-[*.cs]
-# Names mirror the CLI commands and their options. No other assembly references this app, so VB keywords don't matter.
-dotnet_diagnostic.CA1716.severity = none

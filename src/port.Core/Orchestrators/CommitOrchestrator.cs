@@ -50,7 +50,7 @@ public sealed class CommitOrchestrator : ICommitOrchestrator
         string containerName,
         string tag,
         bool overwrite,
-        bool @switch,
+        bool switchToImage,
         CancellationToken cancellationToken
     )
     {
@@ -115,7 +115,7 @@ public sealed class CommitOrchestrator : ICommitOrchestrator
             var id = await _createContainerCommand.ExecuteAsync(container, tagPrefix, newTag, cancellationToken);
             await _runContainerCommand.ExecuteAsync(id, cancellationToken);
         }
-        else if (@switch)
+        else if (switchToImage)
         {
             if (container.ImageTag == null)
                 throw new InvalidOperationException(
