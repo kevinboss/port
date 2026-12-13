@@ -11,6 +11,9 @@ updates:
       github-actions:
         patterns:
           - "*"
+        update-types:
+          - "minor"
+          - "patch"
   - package-ecosystem: "nuget"
     directory: "/"
     schedule:
@@ -22,6 +25,9 @@ updates:
       nuget:
         patterns:
           - "*"
+        update-types:
+          - "minor"
+          - "patch"
   - package-ecosystem: "dotnet-sdk"
     directory: "/"
     schedule:
@@ -33,3 +39,6 @@ updates:
       dotnet-sdk:
         patterns:
           - "*"
+        update-types:
+          - "minor"
+          - "patch"
