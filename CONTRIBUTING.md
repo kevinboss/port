@@ -1,7 +1,4 @@
-# Contributing to port
-
-Pull requests are welcome. Fork the repository, work on a branch, commit your
-changes, and open a pull request.
+# Contributing
 
 ## Prerequisites
 
@@ -9,40 +6,39 @@ Install the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0), th
 Install [Docker](https://docs.docker.com/get-docker/) if you want to run `port`
 against a local Docker daemon.
 
-## Build and test
-
-CI runs the following commands on every push:
+## Building
 
 ```bash
-dotnet restore src/port/port.csproj
-dotnet build src/port/port.csproj --configuration Release
-dotnet test src/port/port.csproj --no-restore --verbosity normal
-```
-
-To run the CLI from source during development:
-
-```bash
-dotnet run --project src/port/port.csproj -- list
+dotnet build port.slnx
+dotnet run --project src/port -- list
+dotnet csharpier format .
 ```
 
 Release builds produce a single-file executable (`PublishSingleFile` is enabled
 in `src/port/port.csproj` when `Configuration` is `Release`).
 
+There are no automated tests: check a change by running the commands it touches against a local Docker daemon.
+
 ## Repository layout
 
-`port.slnx` contains four .NET 10 projects sharing build settings in
-`Directory.Build.props` and central NuGet versions in
-`Directory.Packages.props`.
+- `src/port/`: the entry point, dependency injection and command registration.
+- `src/port.Core/`: configuration and Compose loading, and the Docker queries, commands and orchestrators the CLI and the MCP server share.
+- `src/port.Cli/`: the command handlers and interactive pickers.
+- `src/port.Mcp/`: the Model Context Protocol server and its tools.
+- `docs/`: [commands](docs/commands.md), [configuration](docs/configuration.md) and the [MCP server](docs/mcp.md).
+- `port.slnx`, `Directory.Build.props`, `Directory.Packages.props`: the solution, and the build settings and package versions its four projects share.
 
-`src/port/` holds the entry point (`Program.cs`), dependency injection wiring,
-command registration, and `McpCliCommand.cs`.
+## Releases
 
-`src/port.Core/` holds YAML configuration and Docker Compose loading alongside
-the Docker API queries, commands, and orchestrators shared by the CLI and MCP
-server.
+Publishing a GitHub release runs `.github/workflows/publish.yaml`.
+It runs the checks of `ci.yml` first.
+Then it builds a self-contained single-file `win-x64` binary, stamped with the version from the release tag.
+It attaches `port-<tag>-win-x64.zip`, `port.exe` and a `SHA256SUMS` file to the release.
+Once the build is attached, `winget.yml` submits it to winget.
+The Scoop manifest in the maple bucket picks up the new release by itself.
 
-`src/port.Cli/` holds the Spectre.Console command handlers and interactive
-pickers.
+## Pull requests
 
-`src/port.Mcp/` holds the Model Context Protocol stdio host (`McpHost.cs`) and
-tool definitions (`PortMcpTools.cs`).
+Pull requests are welcome.
+Keep each one to one topic, and check your change against a local Docker daemon before you open the pull request.
+Enable the pre-commit hook once per clone with `git config core.hooksPath .githooks`: it formats the staged C# with CSharpier.
