@@ -4,9 +4,18 @@ on:
   release:
     types: [published]
 
+permissions:
+  contents: read
+
 jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
   release:
     name: Release
+    needs: checks
+    permissions:
+      contents: write
     strategy:
       matrix:
         kind: ['windows']
@@ -23,15 +32,19 @@ jobs:
         uses: actions/setup-dotnet@v6.1.0
         with:
           global-json-file: global.json
-          
+
       - name: Create build data
         shell: bash
         id: build-data
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          TARGET: ${{ matrix.target }}
         run: |
-          tag=$(git describe --tags --abbrev=0)
-          echo "tag=$tag" >> $GITHUB_OUTPUT
-          echo "version=${tag:1}" >> $GITHUB_OUTPUT
-          echo "release_name=port-$tag-${{ matrix.target }}" >> $GITHUB_OUTPUT
+          {
+            echo "tag=$TAG"
+            echo "version=${TAG#v}"
+            echo "release_name=port-$TAG-$TARGET"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Build
         shell: bash
@@ -43,22 +56,17 @@ jobs:
         run: |
           7z a -tzip "${{ steps.build-data.outputs.release_name }}.zip" "./${{ steps.build-data.outputs.release_name }}/*"
           cp "./${{ steps.build-data.outputs.release_name }}/port.exe" .
-        if: ${{ matrix.target == 'win-x64'}}
-
-      - name: Package Linux
-        shell: bash
-        run: |
-          tar czvf "${{ steps.build-data.outputs.release_name }}.tar.gz" "${{ steps.build-data.outputs.release_name }}"
-        if: ${{ matrix.target == 'linux-x64'}}
 
       - name: Delete output directory
         shell: bash
         run: |
           rm -r ${{ steps.build-data.outputs.release_name }}
-      
+
       - name: Publish
         uses: softprops/action-gh-release@v3
         with:
-          files: "port*"
+          files: |
+            ${{ steps.build-data.outputs.release_name }}.zip
+            port.exe
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

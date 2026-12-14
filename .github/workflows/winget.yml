@@ -2,6 +2,9 @@ name: Publish to WinGet
 on:
   release:
     types: [released]
+permissions:
+  contents: read
+  checks: read
 jobs:
   publish:
     runs-on: windows-latest
@@ -12,6 +15,7 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           checkName: Release (windows)
+          timeoutSeconds: 1800
       - name: Publish port to WinGet
         # Tracking @main: the @v2 tag misses the fix in 19e706d ("pwsh doesn't
         # sort sometimes") which makes max-versions-to-keep delete the newest

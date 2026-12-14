@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/.NET-512BD4?logo=dotnet&logoColor=white" alt=".NET">
   <a href="https://github.com/kevinboss/maple"><img src="https://img.shields.io/scoop/v/port?bucket=https://github.com/kevinboss/maple" alt="Scoop"></a>
   <a href="https://github.com/microsoft/winget-pkgs/tree/master/manifests/k/kevinboss/port"><img src="https://img.shields.io/badge/winget-kevinboss.port-0078D4?logo=windows&logoColor=white" alt="winget"></a>
-  <a href="https://github.com/kevinboss/port/actions/workflows/ci.yaml"><img src="https://img.shields.io/github/actions/workflow/status/kevinboss/port/ci.yaml?label=CI" alt="CI"></a>
+  <a href="https://github.com/kevinboss/port/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/kevinboss/port/ci.yml?label=CI" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/kevinboss/port" alt="License"></a>
   <a href="https://github.com/kevinboss/heartbeat"><img src="https://raw.githubusercontent.com/kevinboss/heartbeat/main/badges/kevinboss_port.svg" alt="Heartbeat"></a>
 </p>

@@ -30,7 +30,7 @@ in `src/port/port.csproj` when `Configuration` is `Release`).
 
 ## Repository layout
 
-`src/port.sln` contains four .NET 10 projects sharing build settings in
+`src/port.slnx` contains four .NET 10 projects sharing build settings in
 `src/Directory.Build.props` and central NuGet versions in
 `src/Directory.Packages.props`.
 
