@@ -5,7 +5,7 @@ changes, and open a pull request.
 
 ## Prerequisites
 
-Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+Install the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0), the version `global.json` pins.
 Install [Docker](https://docs.docker.com/get-docker/) if you want to run `port`
 against a local Docker daemon.
 
@@ -30,9 +30,9 @@ in `src/port/port.csproj` when `Configuration` is `Release`).
 
 ## Repository layout
 
-`src/port.slnx` contains four .NET 10 projects sharing build settings in
-`src/Directory.Build.props` and central NuGet versions in
-`src/Directory.Packages.props`.
+`port.slnx` contains four .NET 10 projects sharing build settings in
+`Directory.Build.props` and central NuGet versions in
+`Directory.Packages.props`.
 
 `src/port/` holds the entry point (`Program.cs`), dependency injection wiring,
 command registration, and `McpCliCommand.cs`.

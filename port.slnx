@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/port.Cli/port.Cli.csproj" />
+  <Project Path="src/port.Core/port.Core.csproj" />
+  <Project Path="src/port.Mcp/port.Mcp.csproj" />
+  <Project Path="src/port/port.csproj" />
+</Solution>
