@@ -11,7 +11,9 @@ namespace port.Config;
 /// </summary>
 public class EnvironmentVariableConverter : IYamlTypeConverter
 {
-    public bool Accepts(Type type) => type == typeof(List<string>);
+    // Applied only through [YamlConverter] on ComposeService: ports and environment
+    // share the type List<string>, so matching by type would mix them up.
+    public bool Accepts(Type type) => false;
 
     public object? ReadYaml(IParser parser, Type type, ObjectDeserializer rootDeserializer)
     {

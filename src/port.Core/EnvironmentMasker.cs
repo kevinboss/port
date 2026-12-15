@@ -52,14 +52,24 @@ public static partial class EnvironmentMasker
 
     /// <summary>
     /// Masks credentials carried inside a value, such as the password of a
-    /// connection string, where the key itself gives no hint.
+    /// connection string or URL, where the key itself gives no hint.
     /// </summary>
-    private static string MaskEmbeddedSecrets(string value) =>
-        EmbeddedSecretRegex().Replace(value, match => $"{match.Groups["key"].Value}={Mask}");
+    private static string MaskEmbeddedSecrets(string value)
+    {
+        var masked = EmbeddedSecretRegex()
+            .Replace(value, match => $"{match.Groups["key"].Value}={Mask}");
+        return UrlPasswordRegex().Replace(masked, match => $"{match.Groups["prefix"].Value}{Mask}");
+    }
 
     [GeneratedRegex(
         @"(?<key>password|passwd|pwd|secret|token|api[_-]?key)\s*=\s*[^;]+",
         RegexOptions.IgnoreCase
     )]
     private static partial Regex EmbeddedSecretRegex();
+
+    [GeneratedRegex(
+        @"(?<prefix>[a-z][a-z0-9+.\-]*://[^:@/\s]*:)[^@/\s]+(?=@)",
+        RegexOptions.IgnoreCase
+    )]
+    private static partial Regex UrlPasswordRegex();
 }

@@ -26,6 +26,13 @@ public class ImageIdentifierAndTagEvaluator : IImageIdentifierAndTagEvaluator
         }
 
         var imageConfig = _config.GetImageConfigByIdentifier(imageIdentifier);
+        if (imageConfig.ImageTags.Count == 0)
+        {
+            throw new InvalidOperationException(
+                "Given identifier has no configured tags, please manually provide the tag"
+            );
+        }
+
         if (imageConfig.ImageTags.Count > 1)
         {
             throw new InvalidOperationException(

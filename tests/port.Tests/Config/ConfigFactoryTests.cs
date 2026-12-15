@@ -94,6 +94,89 @@ public sealed class ConfigFactoryTests : IDisposable
     }
 
     [Fact]
+    public void Image_tags_default_to_empty_when_omitted()
+    {
+        _home.Write(
+            ".port",
+            """
+            version: 1.1
+            imageConfigs:
+              - identifier: Alpine
+                imageName: alpine
+            """
+        );
+
+        Assert.Empty(Load().GetImageConfigByIdentifier("Alpine").ImageTags);
+    }
+
+    [Theory]
+    [InlineData("# port config\nversion: 1.1\n")]
+    [InlineData("\nversion: 1.1\n")]
+    [InlineData("dockerEndpoint: unix:///var/run/docker.sock\nversion: 1.1\n")]
+    public void Finds_the_version_anywhere_in_the_config(string header)
+    {
+        _home.Write(
+            ".port",
+            header + "imageConfigs:\n  - identifier: Alpine\n    imageName: alpine\n"
+        );
+
+        Assert.Equal("alpine", Load().GetImageConfigByIdentifier("Alpine").ImageName);
+    }
+
+    [Fact]
+    public void Finds_a_version_1_0_below_other_keys_and_migrates_it()
+    {
+        _home.Write(
+            ".port",
+            """
+            # old config
+            dockerEndpoint: unix:///var/run/docker.sock
+            version: 1.0
+            images:
+              - identifier: Nginx
+                imageName: nginx
+                imageTag: alpine
+            """
+        );
+
+        Assert.Equal(["alpine"], Load().GetImageConfigByIdentifier("Nginx").ImageTags);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("\n  \n")]
+    [InlineData("# nothing yet\n")]
+    public void An_empty_config_is_replaced_by_the_default(string content)
+    {
+        _home.Write(".port", content);
+
+        Assert.Equal("Getting.Started", Assert.Single(Load().ImageConfigs).Identifier);
+        Assert.Contains("Getting.Started", _home.Read(".port"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Rejects_an_identifier_defined_twice()
+    {
+        _home.Write(
+            ".port",
+            """
+            version: 1.1
+            imageConfigs:
+              - identifier: Nginx
+                imageName: nginx
+                imageTags: [alpine]
+              - identifier: Nginx
+                imageName: nginx
+                imageTags: [latest]
+            """
+        );
+
+        var exception = Assert.Throws<InvalidOperationException>(Load);
+
+        Assert.Contains("'Nginx'", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Looking_up_an_unknown_identifier_names_it_in_the_error()
     {
         var exception = Assert.Throws<ArgumentException>(() =>
@@ -239,5 +322,26 @@ public sealed class ConfigFactoryTests : IDisposable
         );
         Assert.Equal(["17"], config.GetImageConfigByIdentifier("db").ImageTags);
         Assert.DoesNotContain("redis", _home.Read(".port"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Merging_replaces_every_config_entry_a_compose_service_shares_an_identifier_with()
+    {
+        var config = new port.Config.Config
+        {
+            ImageConfigs =
+            [
+                new() { Identifier = "db", ImageName = "postgres" },
+                new() { Identifier = "db", ImageName = "mysql" },
+            ],
+        };
+        var composeFile = new ComposeFile
+        {
+            Services = { ["db"] = new ComposeService { Image = "postgres:17" } },
+        };
+
+        var merged = ConfigMerger.MergeWithComposeFile(config, composeFile);
+
+        Assert.Equal(["17"], merged.GetImageConfigByIdentifier("db").ImageTags);
     }
 }

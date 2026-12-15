@@ -18,18 +18,18 @@ public static class ConfigMerger
         List<Config.ImageConfig> additionalConfigs
     )
     {
-        var mergedConfigs = globalConfig.ImageConfigs.ToDictionary(ic => ic.Identifier, ic => ic);
-
-        foreach (var composeConfig in additionalConfigs)
-        {
-            mergedConfigs[composeConfig.Identifier] = composeConfig;
-        }
+        var overridden = additionalConfigs
+            .Select(ic => ic.Identifier)
+            .ToHashSet(StringComparer.Ordinal);
 
         return new Config
         {
             Version = globalConfig.Version,
             DockerEndpoint = globalConfig.DockerEndpoint,
-            ImageConfigs = mergedConfigs.Values.ToList(),
+            ImageConfigs = globalConfig
+                .ImageConfigs.Where(ic => !overridden.Contains(ic.Identifier))
+                .Concat(additionalConfigs)
+                .ToList(),
         };
     }
 }

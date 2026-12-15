@@ -5,6 +5,7 @@ If the file does not exist, a default one is written on first run with a
 `Getting.Started` image entry and a platform-appropriate `dockerEndpoint`
 (`npipe://./pipe/docker_engine` on Windows, `unix:///var/run/docker.sock` on
 Linux and macOS).
+An empty `~/.port`, or one that holds only comments, is replaced by the default the same way.
 
 If an older `~/.dcma` file exists and `~/.port` does not, port renames it to
 `~/.port`. Config files with `version: 1.0` are migrated to `1.1` on load.
@@ -39,6 +40,8 @@ imageConfigs:
 
 `identifier` is the human-friendly name port uses everywhere (commands,
 container names, and snapshot tags).
+Each identifier may appear only once.
+Port refuses to load a config that repeats one.
 
 `imageName` is the actual Docker image name.
 
@@ -60,6 +63,9 @@ Each service that specifies `image` is converted into an image config entry
 using the service name as its `identifier`, along with its `ports` and
 `environment`. Services from the Compose file override any global `~/.port`
 entry with the same identifier.
+
+Ports may use the short syntax (`8080:80`, `80`, `80/udp`) or the long syntax with `target`, `published` and `protocol`.
+A port without a published host port is published on the same port number as the container port.
 
 ## PowerShell Unicode
 

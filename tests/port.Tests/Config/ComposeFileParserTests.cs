@@ -92,6 +92,7 @@ public sealed class ComposeFileParserTests : IDisposable
     [InlineData("registry.local:5000/team/app", "registry.local:5000/team/app", "latest")]
     [InlineData("registry.local:5000/team/app:2.0", "registry.local:5000/team/app", "2.0")]
     [InlineData("nginx@sha256:0123abcd", "nginx", "sha256:0123abcd")]
+    [InlineData("registry:5000/app@sha256:0123abcd", "registry:5000/app", "sha256:0123abcd")]
     public void Splits_an_image_reference_into_name_and_tag(
         string reference,
         string expectedName,
@@ -112,6 +113,8 @@ public sealed class ComposeFileParserTests : IDisposable
     [InlineData("80", "80:80")]
     [InlineData("8080:80", "8080:80")]
     [InlineData("127.0.0.1:8080:80", "8080:80")]
+    [InlineData("80/tcp", "80:80/tcp")]
+    [InlineData("8080:80/udp", "8080:80/udp")]
     public void Normalises_ports_to_host_and_container(string composePort, string expected)
     {
         var image = ComposeFileParser.ConvertToImageConfig(
@@ -121,6 +124,67 @@ public sealed class ComposeFileParserTests : IDisposable
 
         Assert.NotNull(image);
         Assert.Equal([expected], image.Ports);
+    }
+
+    [Fact]
+    public void Reads_ports_written_in_long_syntax()
+    {
+        var image = ParseService(
+            """
+            services:
+              web:
+                image: nginx
+                ports:
+                  - target: 80
+                    published: 8080
+                    host_ip: 127.0.0.1
+                  - target: 53
+                    published: "5353"
+                    protocol: udp
+                  - target: 443
+                  - "9000:9000"
+            """,
+            "web"
+        );
+
+        Assert.Equal(["8080:80", "5353:53/udp", "443:443", "9000:9000"], image.Ports);
+    }
+
+    [Fact]
+    public void A_long_syntax_port_without_target_is_reported_with_the_file()
+    {
+        var path = _directory.Write(
+            "compose.yml",
+            "services:\n  web:\n    image: nginx\n    ports:\n      - published: 8080\n"
+        );
+
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            ComposeFileParser.ParseComposeFile(path)
+        );
+
+        Assert.Contains(path, exception.Message, StringComparison.Ordinal);
+        Assert.Contains("target", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Reports_the_file_and_position_of_invalid_yaml()
+    {
+        var path = _directory.Write("compose.yml", "services:\n  web:\n    image: [nginx\n");
+
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            ComposeFileParser.ParseComposeFile(path)
+        );
+
+        Assert.Contains(path, exception.Message, StringComparison.Ordinal);
+        Assert.Contains("line ", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void An_empty_compose_file_has_no_services()
+    {
+        Assert.Empty(
+            ComposeFileParser.ParseComposeFile(_directory.Write("compose.yml", "")).Services
+        );
     }
 
     [Fact]

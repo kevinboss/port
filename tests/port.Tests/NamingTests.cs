@@ -7,6 +7,8 @@ public class NamingTests
     [InlineData("registry.local:5000/team/app:1.2", "registry.local:5000/team/app", "1.2")]
     [InlineData("nginx@sha256:0123abcd", "nginx", "sha256:0123abcd")]
     [InlineData("nginx:alpine@sha256:0123abcd", "nginx", "sha256:0123abcd")]
+    [InlineData("registry:5000/app@sha256:0123abcd", "registry:5000/app", "sha256:0123abcd")]
+    [InlineData("registry:5000/app:1.2@sha256:0123abcd", "registry:5000/app", "sha256:0123abcd")]
     public void Splits_an_image_reference_into_name_and_tag_or_digest(
         string reference,
         string expectedName,
@@ -22,6 +24,12 @@ public class NamingTests
     {
         Assert.False(ImageNameHelper.TryGetImageNameAndTag("nginx", out _));
         Assert.Throws<ArgumentException>(() => ImageNameHelper.GetImageNameAndTag("nginx"));
+    }
+
+    [Fact]
+    public void A_registry_port_is_not_taken_for_a_tag()
+    {
+        Assert.False(ImageNameHelper.TryGetImageNameAndTag("registry:5000/app", out _));
     }
 
     [Theory]

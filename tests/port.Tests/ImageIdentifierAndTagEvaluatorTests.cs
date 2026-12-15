@@ -19,6 +19,7 @@ public class ImageIdentifierAndTagEvaluatorTests
                     ImageName = "multi",
                     ImageTags = ["1.0", "2.0"],
                 },
+                new() { Identifier = "Untagged", ImageName = "untagged" },
             ],
         }
     );
@@ -55,6 +56,16 @@ public class ImageIdentifierAndTagEvaluatorTests
         );
 
         Assert.Contains("multiple tags", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_bare_identifier_without_tags_asks_for_the_tag()
+    {
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            _evaluator.Evaluate("Untagged")
+        );
+
+        Assert.Contains("no configured tags", exception.Message, StringComparison.Ordinal);
     }
 
     [Fact]

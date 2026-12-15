@@ -24,42 +24,26 @@ public static class ImageNameHelper
         out (string imageName, string tag) nameAndTag
     )
     {
-        nameAndTag = (imageName, string.Empty);
+        var (nameAndTagPart, digest) = SplitOnDigest(imageName);
+        var (name, tag) = SplitOnTag(nameAndTagPart);
+        var resolvedTag = digest ?? tag;
+        nameAndTag = (name, resolvedTag ?? string.Empty);
+        return resolvedTag != null;
+    }
 
-        // Check for digest reference (contains @)
-        // Format: image@sha256:xxx or image:tag@sha256:xxx
-        var digestIdx = imageName.IndexOf(DigestSeparator, StringComparison.Ordinal);
-        if (digestIdx != -1)
-        {
-            // Has digest - extract base image name (part before @)
-            var basePart = imageName[..digestIdx];
-            var digest = imageName[(digestIdx + 1)..];
+    private static (string nameAndTag, string? digest) SplitOnDigest(string reference)
+    {
+        var digestIdx = reference.IndexOf(DigestSeparator, StringComparison.Ordinal);
+        return digestIdx < 0
+            ? (reference, null)
+            : (reference[..digestIdx], reference[(digestIdx + 1)..]);
+    }
 
-            // Base part might have a tag (image:tag) or not (image)
-            var tagIdx = basePart.LastIndexOf(TagSeparator, StringComparison.Ordinal);
-            if (tagIdx != -1)
-            {
-                // Has both tag and digest: image:tag@sha256:xxx
-                // Return the image name and the full digest as the "tag"
-                nameAndTag = (basePart[..tagIdx], digest);
-            }
-            else
-            {
-                // Just digest, no tag: image@sha256:xxx
-                nameAndTag = (basePart, digest);
-            }
-            return true;
-        }
-
-        // No digest - look for tag separator
-        var idx = imageName.LastIndexOf(TagSeparator, StringComparison.Ordinal);
-        if (idx == -1)
-        {
-            return false;
-        }
-
-        nameAndTag = (imageName[..idx], imageName[(idx + 1)..]);
-        return true;
+    private static (string name, string? tag) SplitOnTag(string nameAndTag)
+    {
+        var tagIdx = nameAndTag.LastIndexOf(TagSeparator, StringComparison.Ordinal);
+        var hasTag = tagIdx > 0 && !nameAndTag[tagIdx..].Contains('/');
+        return hasTag ? (nameAndTag[..tagIdx], nameAndTag[(tagIdx + 1)..]) : (nameAndTag, null);
     }
 
     public static string BuildImageName(string imageName, string? tag = null)

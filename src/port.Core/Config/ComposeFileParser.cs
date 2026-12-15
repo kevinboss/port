@@ -1,3 +1,4 @@
+using YamlDotNet.Core;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 
@@ -40,9 +41,20 @@ public static class ComposeFileParser
         var deserializer = new DeserializerBuilder()
             .WithNamingConvention(CamelCaseNamingConvention.Instance)
             .WithTypeConverter(new EnvironmentVariableConverter())
+            .WithTypeConverter(new ComposePortsConverter())
             .IgnoreUnmatchedProperties()
             .Build();
-        return deserializer.Deserialize<ComposeFile>(yaml);
+        try
+        {
+            return deserializer.Deserialize<ComposeFile?>(yaml) ?? new ComposeFile();
+        }
+        catch (YamlException e)
+        {
+            throw new InvalidOperationException(
+                $"Compose file {path} is invalid (line {e.Start.Line}, column {e.Start.Column}): {e.Message}",
+                e
+            );
+        }
     }
 
     public static Config.ImageConfig? ConvertToImageConfig(
@@ -65,29 +77,10 @@ public static class ComposeFileParser
         };
     }
 
-    private static (string imageName, List<string> tags) ParseImageReference(string imageRef)
-    {
-        var (nameAndTag, digest) = SplitOnDigest(imageRef);
-        var (name, tag) = SplitOnTag(nameAndTag);
-
-        var resolvedTag = tag ?? digest ?? "latest";
-        return (name, [resolvedTag]);
-    }
-
-    private static (string nameAndTag, string? digest) SplitOnDigest(string imageRef)
-    {
-        var atIndex = imageRef.IndexOf('@');
-        return atIndex < 0 ? (imageRef, null) : (imageRef[..atIndex], imageRef[(atIndex + 1)..]);
-    }
-
-    private static (string name, string? tag) SplitOnTag(string nameAndTag)
-    {
-        var colonIndex = nameAndTag.LastIndexOf(':');
-        var hasTag = colonIndex > 0 && !nameAndTag[colonIndex..].Contains('/');
-        return hasTag
-            ? (nameAndTag[..colonIndex], nameAndTag[(colonIndex + 1)..])
-            : (nameAndTag, null);
-    }
+    private static (string imageName, List<string> tags) ParseImageReference(string imageRef) =>
+        ImageNameHelper.TryGetImageNameAndTag(imageRef, out var nameAndTag)
+            ? (nameAndTag.imageName, [nameAndTag.tag])
+            : (imageRef, ["latest"]);
 
     private static List<string> NormalizePorts(List<string>? ports)
     {
@@ -102,7 +95,7 @@ public static class ComposeFileParser
         var parts = port.Split(':');
         return parts.Length switch
         {
-            1 => $"{parts[0]}:{parts[0]}",
+            1 => $"{parts[0].Split('/')[0]}:{parts[0]}",
             2 => port,
             3 => $"{parts[1]}:{parts[2]}",
             _ => port,

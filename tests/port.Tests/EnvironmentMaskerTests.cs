@@ -16,6 +16,10 @@ public class EnvironmentMaskerTests
         "ConnectionStrings__Db=Server=db;User Id=app;Password=hunter2;Database=app",
         "ConnectionStrings__Db=Server=db;User Id=app;Password=***;Database=app"
     )]
+    [InlineData("URL=postgres://user:hunter2@db/app", "URL=postgres://user:***@db/app")]
+    [InlineData("REDIS_URL=redis://:hunter2@cache:6379", "REDIS_URL=redis://:***@cache:6379")]
+    [InlineData("URL=https://user@example.com/a", "URL=https://user@example.com/a")]
+    [InlineData("URL=http://example.com:8080/a@b", "URL=http://example.com:8080/a@b")]
     public void Masks_secret_values_and_leaves_the_rest(string assignment, string expected)
     {
         Assert.Equal(expected, EnvironmentMasker.MaskAssignment(assignment));

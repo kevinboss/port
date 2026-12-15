@@ -22,13 +22,14 @@ public static class ConfigFactory
 
         RenameIfNecessary(Path.Combine(userProfilePath, OldConfigFileName), configFilePath);
 
-        Config globalConfig;
+        Config? globalConfig = null;
         if (File.Exists(configFilePath))
         {
             MigrateIfNecessary(configFilePath);
             globalConfig = LoadConfig(configFilePath);
         }
-        else
+
+        if (globalConfig == null)
         {
             globalConfig = CreateDefault();
             PersistConfig(globalConfig, configFilePath);
@@ -57,15 +58,18 @@ public static class ConfigFactory
 
     private static void MigrateIfNecessary(string path)
     {
-        var versionString = File.ReadLines(path).First();
+        var yaml = File.ReadAllText(path);
+        var versionDeserializer = new DeserializerBuilder()
+            .WithNamingConvention(CamelCaseNamingConvention.Instance)
+            .IgnoreUnmatchedProperties()
+            .Build();
+        var version = Deserialize<ConfigVersion?>(versionDeserializer, yaml, path);
         var serializer = new DeserializerBuilder()
             .WithNamingConvention(CamelCaseNamingConvention.Instance)
             .Build();
-        var version = Deserialize<ConfigVersion>(serializer, versionString, path);
-        switch (version.Version)
+        switch (version?.Version)
         {
             case Versions.V10:
-                var yaml = File.ReadAllText(path);
                 PersistConfig(
                     ConfigMigrations.Migrate10To11(Deserialize<Config10>(serializer, yaml, path)),
                     path
@@ -76,13 +80,24 @@ public static class ConfigFactory
         }
     }
 
-    private static Config LoadConfig(string path)
+    private static Config? LoadConfig(string path)
     {
         var yaml = File.ReadAllText(path);
         var serializer = new DeserializerBuilder()
             .WithNamingConvention(CamelCaseNamingConvention.Instance)
             .Build();
-        return Deserialize<Config>(serializer, yaml, path);
+        var config = Deserialize<Config?>(serializer, yaml, path);
+        var duplicate = config
+            ?.ImageConfigs.GroupBy(c => c.Identifier, StringComparer.Ordinal)
+            .FirstOrDefault(g => g.Count() > 1);
+        if (duplicate != null)
+        {
+            throw new InvalidOperationException(
+                $"Config file {path} defines the identifier '{duplicate.Key}' more than once"
+            );
+        }
+
+        return config;
     }
 
     private static T Deserialize<T>(IDeserializer deserializer, string yaml, string path)
