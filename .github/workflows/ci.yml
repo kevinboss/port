@@ -28,3 +28,6 @@ jobs:
 
       - name: Build
         run: dotnet build port.slnx -c Release
+
+      - name: Test
+        run: dotnet test --project tests/port.Tests

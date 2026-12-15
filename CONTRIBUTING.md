@@ -6,10 +6,11 @@ Install the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0), th
 Install [Docker](https://docs.docker.com/get-docker/) if you want to run `port`
 against a local Docker daemon.
 
-## Building
+## Building and testing
 
 ```bash
 dotnet build port.slnx
+dotnet test --project tests/port.Tests
 dotnet run --project src/port -- list
 dotnet csharpier format .
 ```
@@ -17,7 +18,9 @@ dotnet csharpier format .
 Release builds produce a single-file executable (`PublishSingleFile` is enabled
 in `src/port/port.csproj` when `Configuration` is `Release`).
 
-There are no automated tests: check a change by running the commands it touches against a local Docker daemon.
+The tests in `tests/port.Tests` cover what runs without Docker: loading, migrating and merging the configuration and Compose files, image and container naming, orchestrator behavior, secret masking and the MCP tool wrappers.
+
+Check commands that call Docker by running the ones your change touches against a local Docker daemon.
 
 ## Repository layout
 
@@ -25,8 +28,9 @@ There are no automated tests: check a change by running the commands it touches 
 - `src/port.Core/`: configuration and Compose loading, and the Docker queries, commands and orchestrators the CLI and the MCP server share.
 - `src/port.Cli/`: the command handlers and interactive pickers.
 - `src/port.Mcp/`: the Model Context Protocol server and its tools.
+- `tests/port.Tests/`: the xUnit tests, which run without Docker.
 - `docs/`: [commands](docs/commands.md), [configuration](docs/configuration.md) and the [MCP server](docs/mcp.md).
-- `port.slnx`, `Directory.Build.props`, `Directory.Packages.props`: the solution, and the build settings and package versions its four projects share.
+- `port.slnx`, `Directory.Build.props`, `Directory.Packages.props`: the solution, and the build settings and package versions its projects share.
 
 ## Releases
 

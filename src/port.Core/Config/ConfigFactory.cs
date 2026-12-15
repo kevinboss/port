@@ -10,11 +10,17 @@ public static class ConfigFactory
     private const string ConfigFileName = ".port";
     private const string OldConfigFileName = ".dcma";
 
-    public static Config GetOrCreateConfig()
-    {
-        var configFilePath = GetConfigFilePath();
+    public static Config GetOrCreateConfig() =>
+        GetOrCreateConfig(
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            Directory.GetCurrentDirectory()
+        );
 
-        RenameIfNecessary(configFilePath);
+    internal static Config GetOrCreateConfig(string userProfilePath, string workingDirectory)
+    {
+        var configFilePath = Path.Combine(userProfilePath, ConfigFileName);
+
+        RenameIfNecessary(Path.Combine(userProfilePath, OldConfigFileName), configFilePath);
 
         Config globalConfig;
         if (File.Exists(configFilePath))
@@ -28,23 +34,14 @@ public static class ConfigFactory
             PersistConfig(globalConfig, configFilePath);
         }
 
-        return MergeWithComposeFileIfExists(globalConfig);
+        var composeFile = ComposeFileParser.TryParseFromDirectory(workingDirectory);
+        return composeFile == null
+            ? globalConfig
+            : ConfigMerger.MergeWithComposeFile(globalConfig, composeFile);
     }
 
-    private static Config MergeWithComposeFileIfExists(Config globalConfig)
+    private static void RenameIfNecessary(string oldConfigFilePath, string configFilePath)
     {
-        var currentDirectory = Directory.GetCurrentDirectory();
-        var composeFile = ComposeFileParser.TryParseFromDirectory(currentDirectory);
-
-        if (composeFile == null)
-            return globalConfig;
-
-        return ConfigMerger.MergeWithComposeFile(globalConfig, composeFile);
-    }
-
-    private static void RenameIfNecessary(string configFilePath)
-    {
-        var oldConfigFilePath = GetOldConfigFilePath();
         if (File.Exists(oldConfigFilePath) && !File.Exists(configFilePath))
         {
             File.Move(oldConfigFilePath, configFilePath);
@@ -56,12 +53,6 @@ public static class ConfigFactory
         var userProfilePath = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         var configFilePath = Path.Combine(userProfilePath, ConfigFileName);
         return configFilePath;
-    }
-
-    private static string GetOldConfigFilePath()
-    {
-        var userProfilePath = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        return Path.Combine(userProfilePath, OldConfigFileName);
     }
 
     private static void MigrateIfNecessary(string path)

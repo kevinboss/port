@@ -7,4 +7,7 @@
     <PackageReference Include="Microsoft.Extensions.Hosting" />
     <PackageReference Include="ModelContextProtocol" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="port.Tests" />
+  </ItemGroup>
 </Project>

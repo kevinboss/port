@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>port.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\port.Core\port.Core.csproj" />
+    <ProjectReference Include="..\..\src\port.Cli\port.Cli.csproj" />
+    <ProjectReference Include="..\..\src\port.Mcp\port.Mcp.csproj" />
+  </ItemGroup>
+</Project>

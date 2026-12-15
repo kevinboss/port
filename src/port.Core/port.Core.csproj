@@ -5,4 +5,7 @@
     <PackageReference Include="System.Reactive" />
     <PackageReference Include="yamldotnet" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="port.Tests" />
+  </ItemGroup>
 </Project>
